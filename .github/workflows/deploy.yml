@@ -1,0 +1,112 @@
+name: deploy
+
+# KIEDY: po kazdej zmianie na main (czyli po merge'u)
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+# Dwa wdrozenia nie moga isc jednoczesnie
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+env:
+  SERVER: dev-mb-fastimage@178.104.55.136
+  APP_PATH: /home/dev-mb-fastimage/htdocs/fastimage.dev-mb.pl
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      # 1. PRZYGOTOWANIE: pobierz kod, zainstaluj PHP i Node (na maszynie GitHuba)
+      - name: Pobierz kod
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: PHP
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # v2
+        with:
+          php-version: '8.5'
+          tools: composer:v2
+          coverage: none
+
+      - name: Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+
+      # 2. BUDOWANIE I TESTY: blad tutaj = nic nie trafia na serwer
+      - name: Zbuduj projekt
+        run: |
+          composer install --no-interaction --prefer-dist
+          cp .env.example .env
+          php artisan key:generate
+          npm ci
+          npm run build
+
+      - name: Testy
+        run: php artisan test
+
+      - name: Usun rzeczy niepotrzebne na produkcji
+        run: |
+          rm -f .env
+          composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader
+
+      # 3. WYSYLKA: zaloguj sie na serwer i podmien pliki
+      - name: Klucz SSH
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/id_ed25519
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/id_ed25519 ~/.ssh/known_hosts
+
+      - name: Wlacz tryb serwisowy
+        run: |
+          ssh "$SERVER" "APP_PATH='$APP_PATH' bash -se" <<'EOF'
+          cd "$APP_PATH"
+          test -f .env || { echo "Brak pliku .env na serwerze"; exit 1; }
+          mkdir -p storage/app/public storage/app/private storage/logs \
+            storage/framework/cache/data storage/framework/sessions storage/framework/views
+          if [ -f vendor/autoload.php ]; then php8.5 artisan down --retry=15 || true; fi
+          EOF
+
+      # --delete: pliki usuniete z repo znikaja tez z serwera.
+      # --exclude: tego wdrozenie nigdy nie rusza.
+      - name: Wyslij pliki
+        run: |
+          rsync -az --delete \
+            --exclude='/.env' \
+            --exclude='/storage' \
+            --exclude='/public/storage' \
+            --exclude='/public/.well-known' \
+            --exclude='/bootstrap/cache/*.php' \
+            --exclude='/database/*.sqlite' \
+            --exclude='/.git' \
+            --exclude='/.github' \
+            --exclude='/node_modules' \
+            --exclude='/fastimag' \
+            ./ "$SERVER:$APP_PATH/"
+
+      # 4. URUCHOMIENIE: zaktualizuj baze, odswiez cache, wlacz strone
+      - name: Uruchom nowa wersje
+        run: |
+          ssh "$SERVER" "APP_PATH='$APP_PATH' bash -se" <<'EOF'
+          cd "$APP_PATH"
+          rm -f bootstrap/cache/*.php
+          php8.5 artisan package:discover
+          php8.5 artisan migrate --force
+          php8.5 artisan storage:link --force
+          php8.5 artisan optimize
+          php8.5 artisan queue:restart
+          php8.5 artisan up
+          EOF
