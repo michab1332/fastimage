@@ -39,6 +39,7 @@ const effects = {
         new (await import('./portal/PortalEffect')).PortalEffect(),
     cat: async () => new (await import('./cat/CatEffect')).CatEffect(),
     press: async () => new (await import('./press/PressEffect')).PressEffect(),
+    sword: async () => new (await import('./sword/SwordEffect')).SwordEffect(),
 } satisfies Record<string, () => Promise<ConversionEffect>>;
 
 export type EffectName = keyof typeof effects;
