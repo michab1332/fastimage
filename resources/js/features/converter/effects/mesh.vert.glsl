@@ -13,6 +13,7 @@ in float aExtra; // one more number for the fragment shader
 out vec3 vNormal;
 out vec2 vUv;
 out float vExtra;
+out vec3 vPosition;
 
 void main() {
     // Passing the depth as w makes nearer parts larger and keeps the photo straight on them.
@@ -23,4 +24,5 @@ void main() {
     vNormal = aNormal;
     vUv = aUv;
     vExtra = aExtra;
+    vPosition = aPosition;
 }
