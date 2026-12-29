@@ -1,4 +1,5 @@
 import { drawBar } from '../bar';
+import { fullscreenVertex } from '../fullscreen';
 import { PhotoProgram } from '../PhotoProgram';
 import type { ConversionEffect, Scene } from '../types';
 import fragment from './fire.frag.glsl?raw';
@@ -13,13 +14,6 @@ type Spark = {
     lifetime: number;
 };
 
-/** One triangle large enough to cover the whole canvas. */
-const vertex = `#version 300 es
-void main() {
-    vec2 corner = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2);
-    gl_Position = vec4(corner * 2.0 - 1.0, 0.0, 1.0);
-}`;
-
 const sparksPerSecond = 70;
 const sparkColors = ['#ffd27a', '#ff8a1f', '#e2420b', '#5b1a08'];
 
@@ -33,7 +27,7 @@ export class FireEffect implements ConversionEffect {
     readonly durations = { destroy: 1.9, hold: 0.6, rebuild: 1.6 };
 
     private readonly program = new PhotoProgram(
-        { vertex, fragment },
+        { vertex: fullscreenVertex, fragment },
         { antialias: false },
     );
     private readonly seed = Math.random() * 100;
