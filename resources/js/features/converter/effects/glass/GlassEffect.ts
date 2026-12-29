@@ -1,12 +1,13 @@
 import { drawBar } from '../bar';
+import { clamp } from '../easing';
 import { PhotoProgram } from '../PhotoProgram';
 import type { ConversionEffect, Rect, Scene } from '../types';
 import fragment from './glass.frag.glsl?raw';
 import vertex from './glass.vert.glsl?raw';
 import { shatter } from './shatter';
 import type { Point } from './shatter';
-
-type Vector = { x: number; y: number; z: number };
+import { rotate } from '../vector';
+import type { Vector } from '../vector';
 
 type Shard = {
     corners: Point[];
@@ -32,9 +33,7 @@ type Splinter = {
 
 const crackDuration = 0.32;
 const splinterCount = 46;
-const floatsPerVertex = 9;
 
-const clamp = (value: number) => Math.min(Math.max(value, 0), 1);
 const easeOut = (t: number) => 1 - (1 - t) ** 5;
 const easeInOut = (t: number) =>
     t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2;
@@ -66,32 +65,15 @@ export class GlassEffect implements ConversionEffect {
 
     constructor() {
         const { gl } = this.program;
-        const stride = floatsPerVertex * Float32Array.BYTES_PER_ELEMENT;
-        let offset = 0;
-
-        gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
         gl.enable(gl.BLEND);
         gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 
-        for (const [name, size] of [
-            ['aPosition', 3],
-            ['aNormal', 3],
-            ['aUv', 2],
-            ['aEdge', 1],
-        ] as const) {
-            const location = this.program.attribute(name);
-
-            gl.enableVertexAttribArray(location);
-            gl.vertexAttribPointer(
-                location,
-                size,
-                gl.FLOAT,
-                false,
-                stride,
-                offset,
-            );
-            offset += size * Float32Array.BYTES_PER_ELEMENT;
-        }
+        this.program.layOutVertices({
+            aPosition: 3,
+            aNormal: 3,
+            aUv: 2,
+            aEdge: 1,
+        });
     }
 
     start({ photo, rect }: Scene) {
@@ -134,7 +116,6 @@ export class GlassEffect implements ConversionEffect {
     draw(scene: Scene) {
         const { context, width, height, rect, phase, progress } = scene;
         const { program, size, impact } = this;
-        const { gl } = program;
         const cracking =
             phase === 'destroy' ? clamp(scene.elapsed / crackDuration) : 1;
         const healing =
@@ -166,8 +147,7 @@ export class GlassEffect implements ConversionEffect {
             phase === 'rebuild' ? clamp(progress / 0.4) : 0,
         );
         program.setUniform('uGleam', -0.4 + healing * 2.3);
-        gl.bufferData(gl.ARRAY_BUFFER, vertices, gl.DYNAMIC_DRAW);
-        gl.drawArrays(gl.TRIANGLES, 0, vertices.length / floatsPerVertex);
+        program.drawTriangles(vertices);
         context.drawImage(program.canvas, 0, 0, width, height);
 
         this.drawSplinters(context);
@@ -208,7 +188,7 @@ export class GlassEffect implements ConversionEffect {
         }
     }
 
-    private buildVertices(scene: Scene): Float32Array {
+    private buildVertices(scene: Scene): number[] {
         const scale = scene.rect.width / this.size.width;
         const vertices: number[] = [];
 
@@ -221,7 +201,7 @@ export class GlassEffect implements ConversionEffect {
             );
         }
 
-        return new Float32Array(vertices);
+        return vertices;
     }
 
     private addShard(
@@ -358,27 +338,4 @@ function distanceToLine(point: Point, from: Point, to: Point): number {
                 (to.y - from.y) * (point.x - from.x),
         ) / length
     );
-}
-
-/** Turns a vector around an axis (Rodrigues' formula). */
-function rotate(vector: Vector, axis: Vector, angle: number): Vector {
-    const cos = Math.cos(angle);
-    const sin = Math.sin(angle);
-    const along =
-        (axis.x * vector.x + axis.y * vector.y + axis.z * vector.z) * (1 - cos);
-
-    return {
-        x:
-            vector.x * cos +
-            (axis.y * vector.z - axis.z * vector.y) * sin +
-            axis.x * along,
-        y:
-            vector.y * cos +
-            (axis.z * vector.x - axis.x * vector.z) * sin +
-            axis.y * along,
-        z:
-            vector.z * cos +
-            (axis.x * vector.y - axis.y * vector.x) * sin +
-            axis.z * along,
-    };
 }

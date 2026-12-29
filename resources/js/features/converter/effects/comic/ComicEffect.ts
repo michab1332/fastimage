@@ -1,5 +1,6 @@
 import { messages } from '../../messages';
 import { drawBar } from '../bar';
+import { between, easeOutBack } from '../easing';
 import { fullscreenVertex } from '../fullscreen';
 import { PhotoProgram } from '../PhotoProgram';
 import type { ConversionEffect, Scene } from '../types';
@@ -8,13 +9,6 @@ import { drawBang } from './drawBang';
 
 /** Drawn cartoons change their picture this many times a second. */
 const picturesPerSecond = 14;
-
-const clamp = (value: number) => Math.min(Math.max(value, 0), 1);
-/** How much of the part between two moments has passed, from 0 to 1. */
-const between = (value: number, from: number, to: number) =>
-    clamp((value - from) / (to - from));
-/** Shoots past 1 before it settles there. */
-const easeOutBack = (t: number) => 1 + 2.7 * (t - 1) ** 3 + 1.7 * (t - 1) ** 2;
 
 /**
  * The photo turns into a printed comic and breaks into panels that keep

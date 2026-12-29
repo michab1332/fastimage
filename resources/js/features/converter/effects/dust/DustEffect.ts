@@ -1,4 +1,5 @@
 import { drawBar } from '../bar';
+import { clamp } from '../easing';
 import { PhotoProgram } from '../PhotoProgram';
 import type { ConversionEffect, Scene } from '../types';
 import fragment from './dust.frag.glsl?raw';
@@ -8,8 +9,6 @@ const grainSize = 2.4;
 const maxGrains = 60_000;
 /** The photo flashes and stands still for a moment before it falls apart. */
 const snapDuration = 0.28;
-
-const clamp = (value: number) => Math.min(Math.max(value, 0), 1);
 
 /**
  * A snap, and the photo blows away as dust. The grains circle like a flock

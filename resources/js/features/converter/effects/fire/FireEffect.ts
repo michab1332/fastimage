@@ -1,4 +1,5 @@
 import { drawBar } from '../bar';
+import { clamp } from '../easing';
 import { fullscreenVertex } from '../fullscreen';
 import { PhotoProgram } from '../PhotoProgram';
 import type { ConversionEffect, Scene } from '../types';
@@ -16,8 +17,6 @@ type Spark = {
 
 const sparksPerSecond = 70;
 const sparkColors = ['#ffd27a', '#ff8a1f', '#e2420b', '#5b1a08'];
-
-const clamp = (value: number) => Math.min(Math.max(value, 0), 1);
 
 /**
  * Fire eats the photo from the bottom up and keeps burning on the bar until

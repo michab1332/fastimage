@@ -13,6 +13,7 @@ export class PhotoProgram {
     readonly gl: WebGL2RenderingContext;
 
     private readonly program: WebGLProgram;
+    private floatsPerVertex = 0;
 
     constructor(sources: Sources, options?: WebGLContextAttributes) {
         const gl = this.canvas.getContext('webgl2', options);
@@ -76,8 +77,41 @@ export class PhotoProgram {
         }
     }
 
-    attribute(name: string): number {
-        return this.gl.getAttribLocation(this.program, name);
+    /** Tells how many numbers of each vertex go to which input of the shader. */
+    layOutVertices(sizes: Record<string, number>) {
+        const { gl } = this;
+        const floats = Object.values(sizes).reduce((sum, size) => sum + size);
+        let offset = 0;
+
+        gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+
+        for (const [name, size] of Object.entries(sizes)) {
+            const location = gl.getAttribLocation(this.program, name);
+
+            gl.enableVertexAttribArray(location);
+            gl.vertexAttribPointer(
+                location,
+                size,
+                gl.FLOAT,
+                false,
+                floats * Float32Array.BYTES_PER_ELEMENT,
+                offset * Float32Array.BYTES_PER_ELEMENT,
+            );
+            offset += size;
+        }
+
+        this.floatsPerVertex = floats;
+    }
+
+    drawTriangles(vertices: number[]) {
+        const { gl } = this;
+
+        gl.bufferData(
+            gl.ARRAY_BUFFER,
+            new Float32Array(vertices),
+            gl.DYNAMIC_DRAW,
+        );
+        gl.drawArrays(gl.TRIANGLES, 0, vertices.length / this.floatsPerVertex);
     }
 
     /** Browsers allow only a few live WebGL contexts, so give this one back now. */

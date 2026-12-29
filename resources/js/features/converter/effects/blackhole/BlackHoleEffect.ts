@@ -1,4 +1,5 @@
 import { drawBar } from '../bar';
+import { clamp, easeOut } from '../easing';
 import { fullscreenVertex } from '../fullscreen';
 import { PhotoProgram } from '../PhotoProgram';
 import type { ConversionEffect, Rect, Scene } from '../types';
@@ -13,9 +14,6 @@ type Pull = {
     hole: number;
     disk: number;
 };
-
-const clamp = (value: number) => Math.min(Math.max(value, 0), 1);
-const easeOut = (t: number) => 1 - (1 - t) ** 3;
 
 /**
  * A black hole opens in the photo and drains it. The photo's colours keep
