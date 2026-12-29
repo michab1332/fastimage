@@ -1,37 +1,25 @@
 <script setup lang="ts">
-import { X } from '@lucide/vue';
-import { Button } from '@/components/ui/button';
-import { formatFileSize } from '../lib/formatFileSize';
-import { messages } from '../messages';
-import type { SelectedFile } from '../types';
+import type { ConversionJob } from '../types';
+import ConverterFileListItem from './ConverterFileListItem.vue';
 
-defineProps<{ files: SelectedFile[] }>();
+defineProps<{ jobs: ConversionJob[] }>();
 
-defineEmits<{ remove: [id: number] }>();
+defineEmits<{
+    remove: [id: number];
+    compare: [job: ConversionJob];
+    download: [job: ConversionJob];
+}>();
 </script>
 
 <template>
     <ul class="divide-y border-y">
-        <li
-            v-for="{ id, file } in files"
-            :key="id"
-            class="flex items-center gap-4 py-2"
-        >
-            <span class="min-w-0 flex-1 truncate" :title="file.name">
-                {{ file.name }}
-            </span>
-            <span class="text-muted-foreground tabular-nums">
-                {{ formatFileSize(file.size) }}
-            </span>
-            <Button
-                variant="ghost"
-                size="icon-lg"
-                class="-mr-2.5"
-                :aria-label="messages.remove(file.name)"
-                @click="$emit('remove', id)"
-            >
-                <X />
-            </Button>
-        </li>
+        <ConverterFileListItem
+            v-for="job in jobs"
+            :key="job.id"
+            :job="job"
+            @remove="$emit('remove', job.id)"
+            @compare="$emit('compare', job)"
+            @download="$emit('download', job)"
+        />
     </ul>
 </template>

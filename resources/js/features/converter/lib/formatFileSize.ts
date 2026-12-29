@@ -11,3 +11,14 @@ export function formatFileSize(bytes: number): string {
 
     return `${formatter.format(bytes / 1_000_000)} MB`;
 }
+
+const percentFormatter = new Intl.NumberFormat('pl', {
+    style: 'percent',
+    maximumFractionDigits: 0,
+    signDisplay: 'exceptZero',
+});
+
+/** Takes the new size divided by the old one, so 0.25 becomes −75%. */
+export function formatSizeChange(ratio: number): string {
+    return percentFormatter.format(ratio - 1);
+}

@@ -147,6 +147,7 @@
     --accent: oklch(0.82 0.165 95);
     --accent-foreground: oklch(0.21 0.04 95);
     --border: oklch(0.21 0.04 95 / 0.25);
+    --input: oklch(0.21 0.04 95 / 0.25);
     --ring: oklch(0.21 0.04 95);
 
     /* app.blade.php paints the neutral background before the page loads. */
@@ -162,6 +163,7 @@
     --accent: oklch(0.28 0.045 95);
     --accent-foreground: oklch(0.88 0.175 95);
     --border: oklch(0.88 0.175 95 / 0.25);
+    --input: oklch(0.88 0.175 95 / 0.25);
     --ring: oklch(0.88 0.175 95);
 }
 
