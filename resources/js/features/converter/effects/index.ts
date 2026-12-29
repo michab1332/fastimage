@@ -14,6 +14,7 @@ const effects = {
         new (await import('./charge/ChargeEffect')).ChargeEffect(),
     otherside: async () =>
         new (await import('./otherside/OtherSideEffect')).OtherSideEffect(),
+    comic: async () => new (await import('./comic/ComicEffect')).ComicEffect(),
 } satisfies Record<string, () => Promise<ConversionEffect>>;
 
 export type EffectName = keyof typeof effects;

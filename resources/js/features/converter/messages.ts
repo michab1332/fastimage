@@ -24,6 +24,7 @@ export const messages = {
     chooseFormat: 'Zamień na',
     convert: (format: string) => `Konwertuj na ${format}`,
     stop: 'Zatrzymaj',
+    bang: 'BAM!',
     processing: 'Konwertuję…',
     download: (name: string) => `Pobierz ${name}`,
     downloadAll: (count: number) =>
