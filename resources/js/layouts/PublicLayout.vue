@@ -27,9 +27,7 @@ const isDark = computed(() => resolvedAppearance.value === 'dark');
                 variant="ghost"
                 size="icon-lg"
                 class="-mr-2.5"
-                :aria-label="
-                    isDark ? 'Włącz jasny motyw' : 'Włącz ciemny motyw'
-                "
+                :aria-label="isDark ? 'Use light theme' : 'Use dark theme'"
                 @click="updateAppearance(isDark ? 'light' : 'dark')"
             >
                 <Sun v-if="isDark" class="size-5" />

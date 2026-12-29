@@ -1,4 +1,4 @@
-const formatter = new Intl.NumberFormat('pl', { maximumFractionDigits: 1 });
+const formatter = new Intl.NumberFormat('en', { maximumFractionDigits: 1 });
 
 export function formatFileSize(bytes: number): string {
     if (bytes < 1000) {
@@ -12,7 +12,7 @@ export function formatFileSize(bytes: number): string {
     return `${formatter.format(bytes / 1_000_000)} MB`;
 }
 
-const percentFormatter = new Intl.NumberFormat('pl', {
+const percentFormatter = new Intl.NumberFormat('en', {
     style: 'percent',
     maximumFractionDigits: 0,
     signDisplay: 'exceptZero',

@@ -309,14 +309,14 @@ object-src 'none'; base-uri 'self'; frame-ancestors 'none'
 
 ### Nazwy
 
-| Co                               | Zapis                            | Przykład                |
-| -------------------------------- | -------------------------------- | ----------------------- |
-| Komponent, strona, klasa TS      | PascalCase                       | `ConverterFileList.vue` |
-| Composable                       | `use` + camelCase                | `useConversionQueue.ts` |
-| Pozostałe pliki TS               | camelCase, nazwa głównej funkcji | `detectFormat.ts`       |
-| Katalog w `js/`                  | małe litery                      | `features/converter`    |
-| Kod i nazwy plików               | po angielsku                     |                         |
-| Dokumentacja i teksty interfejsu | po polsku                        |                         |
+| Co                            | Zapis                            | Przykład                |
+| ----------------------------- | -------------------------------- | ----------------------- |
+| Komponent, strona, klasa TS   | PascalCase                       | `ConverterFileList.vue` |
+| Composable                    | `use` + camelCase                | `useConversionQueue.ts` |
+| Pozostałe pliki TS            | camelCase, nazwa głównej funkcji | `detectFormat.ts`       |
+| Katalog w `js/`               | małe litery                      | `features/converter`    |
+| Kod, nazwy plików i interfejs | po angielsku                     |                         |
+| Dokumentacja                  | po polsku                        |                         |
 
 Komponent ma co najmniej dwa słowa w nazwie, a części jednego modułu dzielą przedrostek (`Converter…`). Tak zaleca przewodnik stylu Vue.
 
@@ -501,7 +501,7 @@ Konwerter zdjęć działający w przeglądarce. Laravel 13, Inertia 3, Vue 3, Ty
 - `features/converter/engine` nie importuje Vue.
 - `components/ui` pochodzi z shadcn-vue. Zmiany wyglądu rób w miejscu użycia.
 - Nie edytuj `resources/js/{actions,routes,wayfinder}`, są generowane.
-- Kod po angielsku, dokumentacja i interfejs po polsku.
+- Kod i interfejs po angielsku, dokumentacja po polsku.
 - Bez warstw i opcji na przyszłość. Bez komentarzy powtarzających kod.
 
 ## Dokumentacja
