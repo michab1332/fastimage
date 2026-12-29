@@ -20,7 +20,7 @@ export const messages = {
     clear: 'Wyczyść listę',
     dropHint: 'Możesz też upuścić je na stronę albo wkleić ze schowka.',
     dropActive: 'Puść tutaj',
-    formats: 'JPEG, PNG, WebP, AVIF i HEIC',
+    formats: 'JPEG, PNG, WebP i AVIF',
     chooseFormat: 'Zamień na',
     convert: (format: string) => `Konwertuj na ${format}`,
     stop: 'Zatrzymaj',
@@ -41,6 +41,6 @@ export const messages = {
     fileCount: (count: number) =>
         plural(count, { one: 'zdjęcie', few: 'zdjęcia', many: 'zdjęć' }),
     rejected: (count: number) =>
-        `Pominięto ${plural(count, { one: 'plik', few: 'pliki', many: 'plików' })}. Obsługujemy JPEG, PNG, WebP, AVIF i HEIC.`,
+        `Pominięto ${plural(count, { one: 'plik', few: 'pliki', many: 'plików' })}. Obsługujemy JPEG, PNG, WebP i AVIF.`,
     remove: (name: string) => `Usuń ${name}`,
 };

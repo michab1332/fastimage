@@ -4,8 +4,6 @@ const mimeTypeByExtension: Record<string, string> = {
     png: 'image/png',
     webp: 'image/webp',
     avif: 'image/avif',
-    heic: 'image/heic',
-    heif: 'image/heif',
 };
 
 const mimeTypes = new Set(Object.values(mimeTypeByExtension));
@@ -17,7 +15,7 @@ const mimeTypes = new Set(Object.values(mimeTypeByExtension));
 export const acceptAttribute = [...mimeTypes].join(',');
 
 export function isAcceptedFile(file: File): boolean {
-    // Browsers without HEIC support report an empty type for those files.
+    // Some systems do not know the type of newer formats and leave it empty.
     if (file.type === '') {
         const extension = file.name.split('.').pop()?.toLowerCase() ?? '';
 
