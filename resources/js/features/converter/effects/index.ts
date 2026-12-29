@@ -18,6 +18,8 @@ const effects = {
     crash: async () => new (await import('./crash/CrashEffect')).CrashEffect(),
     polaroid: async () =>
         new (await import('./polaroid/PolaroidEffect')).PolaroidEffect(),
+    origami: async () =>
+        new (await import('./origami/OrigamiEffect')).OrigamiEffect(),
 } satisfies Record<string, () => Promise<ConversionEffect>>;
 
 export type EffectName = keyof typeof effects;

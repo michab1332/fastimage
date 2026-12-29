@@ -1,9 +1,9 @@
 import { drawBar } from '../bar';
 import { clamp } from '../easing';
+import vertex from '../mesh.vert.glsl?raw';
 import { PhotoProgram } from '../PhotoProgram';
 import type { ConversionEffect, Rect, Scene } from '../types';
 import fragment from './glass.frag.glsl?raw';
-import vertex from './glass.vert.glsl?raw';
 import { shatter } from './shatter';
 import type { Point } from './shatter';
 import { rotate } from '../vector';
@@ -72,7 +72,7 @@ export class GlassEffect implements ConversionEffect {
             aPosition: 3,
             aNormal: 3,
             aUv: 2,
-            aEdge: 1,
+            aExtra: 1,
         });
     }
 
