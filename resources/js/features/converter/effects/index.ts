@@ -33,6 +33,8 @@ const effects = {
     ufo: async () => new (await import('./ufo/UfoEffect')).UfoEffect(),
     thunder: async () =>
         new (await import('./thunder/ThunderEffect')).ThunderEffect(),
+    crystals: async () =>
+        new (await import('./crystals/CrystalsEffect')).CrystalsEffect(),
 } satisfies Record<string, () => Promise<ConversionEffect>>;
 
 export type EffectName = keyof typeof effects;

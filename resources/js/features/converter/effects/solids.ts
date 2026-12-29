@@ -54,57 +54,87 @@ export function pushVertex(
     vertices.push(x, y, z, normal.x, normal.y, normal.z, u, v, extra);
 }
 
+type Ring = [height: number, size: number];
+
 /**
  * Pulls a flat outline along the z axis; the profile says how large it is at
- * each height. A size of 0 closes the end.
+ * each height. A size of 0 closes the end. Round solids get no visible edges.
  */
 export function loft(
     outline: Point[],
-    profile: [height: number, size: number][],
+    profile: Ring[],
     isRound = false,
 ): Vertex[] {
     const vertices: Vertex[] = [];
     const bottom = profile[0]?.[0] ?? 0;
     const length = (profile.at(-1)?.[0] ?? 1) - bottom;
 
-    for (const [index, [height, size]] of profile.entries()) {
-        const [nextHeight, nextSize] = profile[index + 1] ?? [height, size];
+    for (const [index, ring] of profile.entries()) {
+        const next = profile[index + 1];
+
+        if (!next) {
+            break;
+        }
 
         for (const [side, start] of outline.entries()) {
             const end = outline[(side + 1) % outline.length] ?? start;
-            const flat = { x: (start.x + end.x) / 2, y: (start.y + end.y) / 2 };
-            const at = (point: Point, isNext: boolean): Vertex => {
-                const facing = isRound
-                    ? point
-                    : { x: end.y - start.y, y: start.x - end.x };
-                const width = Math.hypot(facing.x, facing.y) || 1;
-                const reach = isRound
-                    ? Math.hypot(point.x, point.y)
-                    : (flat.x * facing.x + flat.y * facing.y) / width;
-                const rise = nextHeight - height;
-                const slope = (nextSize - size) * reach;
-                const steepness = Math.hypot(rise, slope) || 1;
-                const scale = isNext ? nextSize : size;
-                const z = isNext ? nextHeight : height;
+            const facing = { x: end.y - start.y, y: start.x - end.x };
+            const reach =
+                (start.x * facing.x + start.y * facing.y) /
+                (Math.hypot(facing.x, facing.y) || 1);
+            const slope = slopeOf(ring, next, reach);
+            const before = slopeOf(profile[index - 1] ?? ring, ring, reach);
+            const after = slopeOf(next, profile[index + 2] ?? next, reach);
+            const slopes = isRound
+                ? [middleSlope(before, slope), middleSlope(slope, after)]
+                : [slope, slope];
+            const at = (point: Point, step: 0 | 1): Vertex => {
+                const [z, size] = step === 0 ? ring : next;
+                const { out, up } = slopes[step] ?? slope;
+                const away = isRound ? point : facing;
+                const width = Math.hypot(away.x, away.y) || 1;
 
                 return {
-                    position: { x: point.x * scale, y: point.y * scale, z },
+                    position: { x: point.x * size, y: point.y * size, z },
                     normal: {
-                        x: ((facing.x / width) * rise) / steepness,
-                        y: ((facing.y / width) * rise) / steepness,
-                        z: -slope / steepness,
+                        x: (away.x / width) * out,
+                        y: (away.y / width) * out,
+                        z: up,
                     },
                     u: (z - bottom) / length,
                     v: side + (point === end ? 1 : 0),
                 };
             };
 
-            vertices.push(at(start, false), at(end, false), at(end, true));
-            vertices.push(at(start, false), at(end, true), at(start, true));
+            vertices.push(at(start, 0), at(end, 0), at(end, 1));
+            vertices.push(at(start, 0), at(end, 1), at(start, 1));
         }
     }
 
     return vertices;
+}
+
+type Slope = { out: number; up: number };
+
+/** How much the side between two rings faces outwards and upwards. */
+function slopeOf(
+    [height, size]: Ring,
+    [nextHeight, nextSize]: Ring,
+    reach: number,
+): Slope {
+    const out = nextHeight - height;
+    const up = (size - nextSize) * reach;
+    const length = Math.hypot(out, up) || 1;
+
+    return { out: out / length, up: up / length };
+}
+
+function middleSlope(one: Slope, other: Slope): Slope {
+    const out = one.out + other.out;
+    const up = one.up + other.up;
+    const length = Math.hypot(out, up) || 1;
+
+    return { out: out / length, up: up / length };
 }
 
 /** An outline of radius 1 for round solids. */
