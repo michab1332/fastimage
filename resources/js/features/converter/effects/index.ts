@@ -22,6 +22,7 @@ const effects = {
         new (await import('./origami/OrigamiEffect')).OrigamiEffect(),
     blocks: async () =>
         new (await import('./blocks/BlocksEffect')).BlocksEffect(),
+    snake: async () => new (await import('./snake/SnakeEffect')).SnakeEffect(),
 } satisfies Record<string, () => Promise<ConversionEffect>>;
 
 export type EffectName = keyof typeof effects;
