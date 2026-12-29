@@ -14,6 +14,16 @@ export const messages = {
     dropActive: 'Drop here',
     formats: 'JPEG, PNG, WebP and AVIF',
     chooseFormat: 'Convert to',
+    options: 'Options',
+    quality: 'Quality',
+    qualityHint: 'Lower quality makes a smaller file with less detail.',
+    reduceColors: 'Limit to 256 colors',
+    reduceColorsHint:
+        'Makes the file much smaller. Smooth gradients may show bands.',
+    size: 'Size',
+    originalSize: 'Original',
+    maxWidth: 'Max width',
+    maxWidthInput: 'Max width in pixels',
     convert: (format: string) => `Convert to ${format}`,
     stop: 'Stop',
     bang: 'BAM!',
@@ -57,7 +67,7 @@ export const messages = {
         },
         {
             question: 'Which format should I pick?',
-            answer: 'WebP for websites: it is usually smaller than JPG and works in every current browser. AVIF is often smaller still, but slower to save. JPG when the file has to open everywhere. PNG for logos and screenshots that must stay sharp.',
+            answer: 'WebP for websites: it is usually smaller than JPG and works in every current browser. AVIF is often smaller still, but slower to save. JPG when the file has to open everywhere, but it turns transparent backgrounds white. PNG for logos and screenshots that must stay sharp.',
         },
         {
             question: 'Can I convert many images at once?',
@@ -68,8 +78,8 @@ export const messages = {
             answer: 'No. The new file has only the picture, so the place and date it was taken are gone. Keep the original if you need them.',
         },
         {
-            question: 'What happens to transparent backgrounds?',
-            answer: 'WebP, AVIF and PNG keep them. JPG has no transparency, so the background turns white.',
+            question: 'How do I make a file even smaller?',
+            answer: 'Open Options after you add an image. You can lower the quality, make the image smaller, or limit a PNG to 256 colors.',
         },
         {
             question: 'Why did a UFO take my photo?',

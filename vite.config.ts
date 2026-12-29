@@ -46,8 +46,11 @@ export default defineConfig({
             '@jsquash/avif',
             '@jsquash/jpeg',
             '@jsquash/oxipng',
+            '@jsquash/resize',
             '@jsquash/webp',
         ],
+        // Used only in the worker, where Vite would find it too late and reload the page.
+        include: ['upng-js'],
     },
     worker: {
         format: 'es',

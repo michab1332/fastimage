@@ -1,6 +1,19 @@
 export type OutputFormat = 'jpeg' | 'png' | 'webp' | 'avif';
 
-export type ConversionOptions = { format: OutputFormat };
+export type LossyFormat = Exclude<OutputFormat, 'png'>;
+
+export type OutputOptions =
+    | { format: 'png'; reduceColors: boolean }
+    | { format: LossyFormat; quality: number };
+
+export type Resize =
+    | { unit: 'percent'; percent: number }
+    | { unit: 'pixels'; maxWidth: number };
+
+export type ConversionOptions = {
+    output: OutputOptions;
+    resize: Resize | null;
+};
 
 export type ConversionResult = {
     blob: Blob;
