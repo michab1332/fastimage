@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}"  @class(['dark' => ($appearance ?? 'system') == 'dark'])>
+<html lang="en" @class(['dark' => ($appearance ?? 'system') == 'dark'])>
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -38,10 +38,18 @@
 
         @vite(['resources/css/app.css', 'resources/js/app.ts', "resources/js/pages/{$page['component']}.vue"])
         <x-inertia::head>
-            <title>{{ config('app.name', 'Laravel') }}</title>
+            <title>{{ isset($page['props']['title']) ? $page['props']['title'].' - fastimage' : 'fastimage' }}</title>
         </x-inertia::head>
+
+        {{-- Rendered here, because sites that show link previews do not run JavaScript --}}
+        @if ($page['component'] === 'Converter')
+            @include('partials.search-metadata', $page['props'])
+        @else
+            <meta name="robots" content="noindex">
+        @endif
     </head>
     <body class="font-sans antialiased">
         <x-inertia::app />
+        <noscript>fastimage converts images inside your browser, so it needs JavaScript.</noscript>
     </body>
 </html>

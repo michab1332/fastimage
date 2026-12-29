@@ -50,4 +50,30 @@ export const messages = {
     rejected: (count: number) =>
         `Skipped ${plural(count, 'file')}. We support JPEG, PNG, WebP and AVIF.`,
     remove: (name: string) => `Remove ${name}`,
+    questions: [
+        {
+            question: 'Where do my photos go?',
+            answer: 'Nowhere. The converter is code that your browser downloads and runs, so the files never leave your device.',
+        },
+        {
+            question: 'Which format should I pick?',
+            answer: 'WebP for websites: it is usually smaller than JPG and works in every current browser. AVIF is often smaller still, but slower to save. JPG when the file has to open everywhere. PNG for logos and screenshots that must stay sharp.',
+        },
+        {
+            question: 'Can I convert many images at once?',
+            answer: 'Yes. Add as many as you like and download them in one ZIP file. A single image can have up to 100 megapixels.',
+        },
+        {
+            question: 'Does it keep location and camera data?',
+            answer: 'No. The new file has only the picture, so the place and date it was taken are gone. Keep the original if you need them.',
+        },
+        {
+            question: 'What happens to transparent backgrounds?',
+            answer: 'WebP, AVIF and PNG keep them. JPG has no transparency, so the background turns white.',
+        },
+        {
+            question: 'Why did a UFO take my photo?',
+            answer: 'Progress bars are boring. Every conversion plays a random animation instead. If you turned on reduced motion in your system, they stay off.',
+        },
+    ],
 };
