@@ -1,6 +1,7 @@
 import { drawBar } from '../bar';
+import { PhotoProgram } from '../PhotoProgram';
 import type { ConversionEffect, Scene } from '../types';
-import { FireRenderer } from './FireRenderer';
+import fragment from './fire.frag.glsl?raw';
 
 type Spark = {
     x: number;
@@ -11,6 +12,13 @@ type Spark = {
     age: number;
     lifetime: number;
 };
+
+/** One triangle large enough to cover the whole canvas. */
+const vertex = `#version 300 es
+void main() {
+    vec2 corner = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2);
+    gl_Position = vec4(corner * 2.0 - 1.0, 0.0, 1.0);
+}`;
 
 const sparksPerSecond = 70;
 const sparkColors = ['#ffd27a', '#ff8a1f', '#e2420b', '#5b1a08'];
@@ -24,20 +32,24 @@ const clamp = (value: number) => Math.min(Math.max(value, 0), 1);
 export class FireEffect implements ConversionEffect {
     readonly durations = { destroy: 1.9, hold: 0.6, rebuild: 1.6 };
 
-    private readonly renderer = new FireRenderer();
+    private readonly program = new PhotoProgram(
+        { vertex, fragment },
+        { antialias: false },
+    );
+    private readonly seed = Math.random() * 100;
     private sparks: Spark[] = [];
     private clock = 0;
     private hasResult = false;
 
     start({ photo, rect }: Scene) {
-        this.renderer.setPhoto(photo, rect);
+        this.program.setPhoto(photo, rect);
     }
 
     update(scene: Scene, seconds: number) {
         this.clock += seconds;
 
         if (scene.result && !this.hasResult) {
-            this.renderer.setResult(scene.result, scene.rect);
+            this.program.setResult(scene.result, scene.rect);
             this.hasResult = true;
         }
 
@@ -47,23 +59,25 @@ export class FireEffect implements ConversionEffect {
     draw(scene: Scene) {
         const { context, width, height, rect } = scene;
 
-        this.renderer.render({
-            width,
-            height,
-            rect,
-            time: this.clock,
-            burn: this.burn(scene),
-            reveal: this.reveal(scene),
-            campfire: this.campfire(scene),
-        });
-        context.drawImage(this.renderer.canvas, 0, 0, width, height);
+        const { program } = this;
+
+        program.setUniform('uPixelRatio', program.prepare(width, height));
+        program.setUniform('uStage', width, height);
+        program.setUniform('uRect', rect.x, rect.y, rect.width, rect.height);
+        program.setUniform('uSeed', this.seed);
+        program.setUniform('uTime', this.clock);
+        program.setUniform('uBurn', this.burn(scene));
+        program.setUniform('uReveal', this.reveal(scene));
+        program.setUniform('uCampfire', this.campfire(scene));
+        program.gl.drawArrays(program.gl.TRIANGLES, 0, 3);
+        context.drawImage(program.canvas, 0, 0, width, height);
 
         this.drawSparks(context);
         drawBar(context, rect);
     }
 
     dispose() {
-        this.renderer.dispose();
+        this.program.dispose();
     }
 
     private burn({ phase, progress }: Scene): number {
