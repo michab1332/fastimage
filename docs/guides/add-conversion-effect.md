@@ -9,7 +9,15 @@ Efekt rozkłada zdjęcie na części, gra do końca konwersji i składa nowe. Ko
 1. Utwórz folder, np. `effects/water/`, a w nim klasę, która spełnia `ConversionEffect` z `types.ts`.
 2. Dopisz ją w `effects/index.ts`. Import musi być dynamiczny, żeby efekt pobierał się dopiero po wylosowaniu.
 
-Najprostszy przykład to `ShredderEffect.ts` (canvas 2D). `FireEffect.ts` pokazuje, jak wkleić obraz z osobnego canvasa WebGL.
+Od czego zacząć:
+
+| Efekt                        | Przykład            | Jak działa                                |
+| ---------------------------- | ------------------- | ----------------------------------------- |
+| Przesuwanie kawałków zdjęcia | `ShredderEffect.ts` | canvas 2D                                 |
+| Zmiana każdego piksela       | `FireEffect.ts`     | WebGL, cały obraz liczy shader            |
+| Wiele brył w przestrzeni     | `GlassEffect.ts`    | WebGL, siatka trójkątów liczona co klatkę |
+
+`PhotoProgram.ts` to wspólna obsługa WebGL: tworzy canvas, ładuje oba zdjęcia i zwalnia kontekst.
 
 ## Sprawdzenie
 

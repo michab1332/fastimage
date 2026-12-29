@@ -5,6 +5,7 @@ const effects = {
     shredder: async () =>
         new (await import('./shredder/ShredderEffect')).ShredderEffect(),
     fire: async () => new (await import('./fire/FireEffect')).FireEffect(),
+    glass: async () => new (await import('./glass/GlassEffect')).GlassEffect(),
 } satisfies Record<string, () => Promise<ConversionEffect>>;
 
 export type EffectName = keyof typeof effects;
