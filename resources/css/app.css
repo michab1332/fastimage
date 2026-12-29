@@ -12,6 +12,11 @@
         'Instrument Sans', ui-sans-serif, system-ui, sans-serif,
         'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
         'Noto Color Emoji';
+    --font-display: 'Funnel Display', var(--font-sans);
+
+    --text-display: clamp(3rem, 9vw, 6rem);
+    --text-display--line-height: 0.98;
+    --text-display--letter-spacing: -0.035em;
 
     --radius-lg: var(--radius);
     --radius-md: calc(var(--radius) - 2px);
@@ -130,6 +135,36 @@
     --sidebar-accent-foreground: oklch(0.985 0 0);
     --sidebar-border: oklch(0.269 0 0);
     --sidebar-ring: oklch(0.439 0 0);
+}
+
+/* Public pages use their own palette; the signed-in area keeps the neutral one. */
+:root:has([data-surface='public']) {
+    --background: oklch(0.88 0.175 95);
+    --foreground: oklch(0.21 0.04 95);
+    --primary: oklch(0.21 0.04 95);
+    --primary-foreground: oklch(0.93 0.13 97);
+    --muted-foreground: oklch(0.38 0.07 95);
+    --accent: oklch(0.82 0.165 95);
+    --accent-foreground: oklch(0.21 0.04 95);
+    --border: oklch(0.21 0.04 95 / 0.25);
+    --input: oklch(0.21 0.04 95 / 0.25);
+    --ring: oklch(0.21 0.04 95);
+
+    /* app.blade.php paints the neutral background before the page loads. */
+    background-color: var(--background);
+}
+
+.dark:has([data-surface='public']) {
+    --background: oklch(0.2 0.03 95);
+    --foreground: oklch(0.88 0.175 95);
+    --primary: oklch(0.88 0.175 95);
+    --primary-foreground: oklch(0.2 0.03 95);
+    --muted-foreground: oklch(0.76 0.09 95);
+    --accent: oklch(0.28 0.045 95);
+    --accent-foreground: oklch(0.88 0.175 95);
+    --border: oklch(0.88 0.175 95 / 0.25);
+    --input: oklch(0.88 0.175 95 / 0.25);
+    --ring: oklch(0.88 0.175 95);
 }
 
 @layer base {

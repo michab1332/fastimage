@@ -7,30 +7,51 @@ import { bunny } from 'laravel-vite-plugin/fonts';
 import { defineConfig, lazyPlugins } from 'vite-plus';
 
 export default defineConfig({
-    plugins: lazyPlugins(() => [
-        laravel({
-            input: ['resources/css/app.css', 'resources/js/app.ts'],
-            refresh: true,
-            fonts: [
-                bunny('Instrument Sans', {
-                    weights: [400, 500, 600],
-                }),
-            ],
-        }),
-        inertia(),
-        tailwindcss(),
-        vue({
-            template: {
-                transformAssetUrls: {
-                    base: null,
-                    includeAbsolute: false,
-                },
-            },
-        }),
-        wayfinder({
-            formVariants: true,
-        }),
-    ]),
+    // The Laravel plugin deletes the font manifest of a running dev server when
+    // the test process exits, and the unit tests need none of these plugins.
+    plugins: process.env.VITEST
+        ? []
+        : lazyPlugins(() => [
+              laravel({
+                  input: ['resources/css/app.css', 'resources/js/app.ts'],
+                  refresh: true,
+                  fonts: [
+                      bunny('Instrument Sans', {
+                          weights: [400, 500, 600],
+                          subsets: ['latin', 'latin-ext'],
+                      }),
+                      bunny('Funnel Display', {
+                          weights: [600],
+                          subsets: ['latin', 'latin-ext'],
+                      }),
+                  ],
+              }),
+              inertia(),
+              tailwindcss(),
+              vue({
+                  template: {
+                      transformAssetUrls: {
+                          base: null,
+                          includeAbsolute: false,
+                      },
+                  },
+              }),
+              wayfinder({
+                  formVariants: true,
+              }),
+          ]),
+    // jSquash resolves its .wasm files relative to the module, which pre-bundling breaks.
+    optimizeDeps: {
+        exclude: [
+            '@jsquash/avif',
+            '@jsquash/jpeg',
+            '@jsquash/oxipng',
+            '@jsquash/webp',
+        ],
+    },
+    worker: {
+        format: 'es',
+    },
     server: {
         watch: {
             ignored: [
