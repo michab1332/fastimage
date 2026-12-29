@@ -1,0 +1,33 @@
+import type { ConversionEffect } from './types';
+
+/** Each effect is downloaded only once it has been picked. */
+const effects = {
+    shredder: async () =>
+        new (await import('./shredder/ShredderEffect')).ShredderEffect(),
+    fire: async () => new (await import('./fire/FireEffect')).FireEffect(),
+} satisfies Record<string, () => Promise<ConversionEffect>>;
+
+export type EffectName = keyof typeof effects;
+
+const names = Object.keys(effects) as EffectName[];
+
+/** Never repeats the previous effect. Opening the page with ?effect=fire forces one. */
+export function pickEffect(previous: EffectName | null): EffectName {
+    const forced = new URLSearchParams(window.location.search).get('effect');
+    const candidates = names.filter((name) => name !== previous);
+
+    return (
+        names.find((name) => name === forced) ??
+        candidates[Math.floor(Math.random() * candidates.length)] ??
+        'shredder'
+    );
+}
+
+/** Falls back to the shredder, the only effect that works without WebGL. */
+export function loadEffect(name: EffectName): Promise<ConversionEffect> {
+    return effects[name]().catch((error: unknown) => {
+        console.warn(error);
+
+        return effects.shredder();
+    });
+}
