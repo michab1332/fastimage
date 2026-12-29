@@ -9,6 +9,7 @@ const effects = {
     blackhole: async () =>
         new (await import('./blackhole/BlackHoleEffect')).BlackHoleEffect(),
     dust: async () => new (await import('./dust/DustEffect')).DustEffect(),
+    rain: async () => new (await import('./rain/RainEffect')).RainEffect(),
 } satisfies Record<string, () => Promise<ConversionEffect>>;
 
 export type EffectName = keyof typeof effects;

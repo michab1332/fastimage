@@ -29,11 +29,16 @@ export class PhotoProgram {
     }
 
     setPhoto(photo: ImageBitmap, rect: Rect) {
-        this.setTexture(0, photo, rect);
+        this.setTexture('uPhoto', 0, scaleToFit(photo, rect));
     }
 
     setResult(result: ImageBitmap, rect: Rect) {
-        this.setTexture(1, result, rect);
+        this.setTexture('uResult', 1, scaleToFit(result, rect));
+    }
+
+    /** Gives the shader one more image besides both photos. */
+    setExtraTexture(name: string, image: HTMLCanvasElement) {
+        this.setTexture(name, 2, image);
     }
 
     /** Clears the canvas and returns its pixel ratio. */
@@ -80,7 +85,7 @@ export class PhotoProgram {
         this.gl.getExtension('WEBGL_lose_context')?.loseContext();
     }
 
-    private setTexture(unit: number, photo: ImageBitmap, rect: Rect) {
+    private setTexture(name: string, unit: number, image: HTMLCanvasElement) {
         const { gl } = this;
 
         gl.activeTexture(gl.TEXTURE0 + unit);
@@ -95,8 +100,9 @@ export class PhotoProgram {
             gl.RGBA,
             gl.RGBA,
             gl.UNSIGNED_BYTE,
-            scaleToFit(photo, rect),
+            image,
         );
+        gl.uniform1i(gl.getUniformLocation(this.program, name), unit);
     }
 }
 
