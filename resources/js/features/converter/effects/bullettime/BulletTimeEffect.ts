@@ -1,6 +1,6 @@
 import { drawBar } from '../bar';
 import { between, clamp, ease } from '../easing';
-import { shatter } from '../glass/shatter';
+import { middleOf, shatter } from '../glass/shatter';
 import type { Point } from '../glass/shatter';
 import vertex from '../mesh.vert.glsl?raw';
 import { PhotoProgram } from '../PhotoProgram';
@@ -424,10 +424,7 @@ function addRing(
 }
 
 function createChunk(corners: Point[], impact: Point, reach: number): Chunk {
-    const center = {
-        x: corners.reduce((sum, { x }) => sum + x, 0) / corners.length,
-        y: corners.reduce((sum, { y }) => sum + y, 0) / corners.length,
-    };
+    const center = middleOf(corners);
     const away = { x: center.x - impact.x, y: center.y - impact.y };
     const distance = Math.hypot(away.x, away.y) || 1;
     // The wall stays standing far from the hole, only loosened.

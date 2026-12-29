@@ -27,6 +27,8 @@ const effects = {
         new (await import('./bullettime/BulletTimeEffect')).BulletTimeEffect(),
     wanted: async () =>
         new (await import('./wanted/WantedEffect')).WantedEffect(),
+    freeze: async () =>
+        new (await import('./freeze/FreezeEffect')).FreezeEffect(),
 } satisfies Record<string, () => Promise<ConversionEffect>>;
 
 export type EffectName = keyof typeof effects;

@@ -4,7 +4,7 @@ import vertex from '../mesh.vert.glsl?raw';
 import { PhotoProgram } from '../PhotoProgram';
 import type { ConversionEffect, Rect, Scene } from '../types';
 import fragment from './glass.frag.glsl?raw';
-import { shatter } from './shatter';
+import { distanceToLine, middleOf, shatter } from './shatter';
 import type { Point } from './shatter';
 import { rotate } from '../vector';
 import type { Vector } from '../vector';
@@ -295,10 +295,7 @@ export class GlassEffect implements ConversionEffect {
 }
 
 function createShard(corners: Point[], impact: Point, rect: Rect): Shard {
-    const center = {
-        x: corners.reduce((sum, { x }) => sum + x, 0) / corners.length,
-        y: corners.reduce((sum, { y }) => sum + y, 0) / corners.length,
-    };
+    const center = middleOf(corners);
     const reach = Math.max(rect.width, rect.height);
     const away = { x: center.x - impact.x, y: center.y - impact.y };
     const distance = Math.hypot(away.x, away.y) || 1;
@@ -327,15 +324,4 @@ function createShard(corners: Point[], impact: Point, rect: Rect): Shard {
         angle: (0.25 + Math.random() * 0.9) * (Math.random() < 0.5 ? -1 : 1),
         sway: Math.random() * Math.PI * 2,
     };
-}
-
-function distanceToLine(point: Point, from: Point, to: Point): number {
-    const length = Math.hypot(to.x - from.x, to.y - from.y) || 1;
-
-    return (
-        Math.abs(
-            (to.x - from.x) * (point.y - from.y) -
-                (to.y - from.y) * (point.x - from.x),
-        ) / length
-    );
 }
