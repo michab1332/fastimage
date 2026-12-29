@@ -2,6 +2,7 @@
 import { outputFormats } from '../engine/formats';
 import type { OutputFormat } from '../engine/types';
 import { messages } from '../messages';
+import ConverterChoice from './ConverterChoice.vue';
 
 defineProps<{ disabled: boolean }>();
 
@@ -14,20 +15,15 @@ const format = defineModel<OutputFormat>({ required: true });
             {{ messages.chooseFormat }}
         </legend>
         <div class="flex flex-wrap gap-2">
-            <label
+            <ConverterChoice
                 v-for="({ label }, value) in outputFormats"
                 :key="value"
-                class="flex h-11 cursor-pointer items-center rounded-md border border-foreground/40 px-4 font-medium transition-colors hover:bg-accent has-checked:border-primary has-checked:bg-primary has-checked:text-primary-foreground has-focus-visible:ring-[3px] has-focus-visible:ring-ring/50"
+                v-model="format"
+                name="output-format"
+                :value="value"
             >
-                <input
-                    v-model="format"
-                    type="radio"
-                    name="output-format"
-                    class="sr-only"
-                    :value="value"
-                />
                 {{ label }}
-            </label>
+            </ConverterChoice>
         </div>
     </fieldset>
 </template>

@@ -5,7 +5,7 @@ describe('formatFileSize', () => {
     it.each([
         [900, '900 B'],
         [48_200, '48 KB'],
-        [5_230_000, '5,2 MB'],
+        [5_230_000, '5.2 MB'],
     ])('formats %i bytes', (bytes, expected) => {
         expect(formatFileSize(bytes)).toBe(expected);
     });

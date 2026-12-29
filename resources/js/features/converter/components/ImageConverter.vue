@@ -3,8 +3,8 @@ import { promiseTimeout, usePreferredReducedMotion } from '@vueuse/core';
 import { computed, nextTick, ref, useTemplateRef, watch } from 'vue';
 import { Button } from '@/components/ui/button';
 import { useConversionQueue } from '../composables/useConversionQueue';
+import { useConversionSettings } from '../composables/useConversionSettings';
 import { outputFormats } from '../engine/formats';
-import type { OutputFormat } from '../engine/types';
 import { WorkerConverter } from '../engine/WorkerConverter';
 import { isAcceptedFile } from '../lib/acceptedFiles';
 import { downloadAll } from '../lib/downloadResults';
@@ -14,18 +14,21 @@ import ConverterCompareDialog from './ConverterCompareDialog.vue';
 import ConverterDropzone from './ConverterDropzone.vue';
 import ConverterFileList from './ConverterFileList.vue';
 import ConverterFormatPicker from './ConverterFormatPicker.vue';
+import ConverterOptions from './ConverterOptions.vue';
+import ConverterQuestions from './ConverterQuestions.vue';
 import ConverterStage from './ConverterStage.vue';
 
 const queue = useConversionQueue(new WorkerConverter());
 const { jobs, isRunning } = queue;
 
-const format = ref<OutputFormat>('webp');
+const { format, qualities, reduceColors, resize, options } =
+    useConversionSettings();
 const rejectedCount = ref(0);
 const comparedJob = ref<ConversionJob | null>(null);
 
 const isEmpty = computed(() => jobs.value.length === 0);
 const hasPending = computed(() =>
-    jobs.value.some((job) => queue.needsConversion(job, format.value)),
+    jobs.value.some((job) => queue.needsConversion(job, options.value)),
 );
 const downloads = computed(() =>
     jobs.value.flatMap(({ file, state }) =>
@@ -68,7 +71,7 @@ async function showStage() {
 
 async function startConversion() {
     await showStage();
-    await queue.start(format.value);
+    await queue.start(options.value);
 }
 
 function clearFiles() {
@@ -84,37 +87,46 @@ function downloadJob({ file, state }: ConversionJob) {
 </script>
 
 <template>
-    <section v-if="isEmpty" class="flex flex-col gap-10">
-        <div class="flex flex-col gap-6">
-            <h1
-                ref="heading"
-                tabindex="-1"
-                class="font-display text-display font-semibold text-balance outline-none"
-            >
-                <span
-                    v-for="line in messages.titleLines"
-                    :key="line"
-                    class="block"
+    <template v-if="isEmpty">
+        <section
+            class="flex min-h-[calc(100svh-12rem)] flex-col justify-end gap-10"
+        >
+            <div class="flex flex-col gap-6">
+                <h1
+                    ref="heading"
+                    tabindex="-1"
+                    class="font-display text-display font-semibold text-balance outline-none"
                 >
-                    {{ line }}
-                </span>
-            </h1>
-            <p class="max-w-[42ch] text-xl text-pretty">
-                {{ messages.description }}
-            </p>
-        </div>
-
-        <div class="flex flex-col items-start gap-5">
-            <ConverterDropzone :label="messages.choose" @select="addFiles" />
-            <div class="text-muted-foreground" role="status">
-                <p v-if="rejectedCount > 0" class="text-foreground">
-                    {{ messages.rejected(rejectedCount) }}
+                    <span
+                        v-for="line in messages.titleLines"
+                        :key="line"
+                        class="block"
+                    >
+                        {{ line }}
+                    </span>
+                </h1>
+                <p class="max-w-[42ch] text-xl text-pretty">
+                    {{ messages.description }}
                 </p>
-                <p class="pointer-coarse:hidden">{{ messages.dropHint }}</p>
-                <p v-if="rejectedCount === 0">{{ messages.formats }}</p>
             </div>
-        </div>
-    </section>
+
+            <div class="flex flex-col items-start gap-5">
+                <ConverterDropzone
+                    :label="messages.choose"
+                    @select="addFiles"
+                />
+                <div class="text-muted-foreground" role="status">
+                    <p v-if="rejectedCount > 0" class="text-foreground">
+                        {{ messages.rejected(rejectedCount) }}
+                    </p>
+                    <p class="pointer-coarse:hidden">{{ messages.dropHint }}</p>
+                    <p v-if="rejectedCount === 0">{{ messages.formats }}</p>
+                </div>
+            </div>
+        </section>
+
+        <ConverterQuestions />
+    </template>
 
     <section
         v-else
@@ -144,6 +156,14 @@ function downloadJob({ file, state }: ConversionJob) {
             />
 
             <ConverterFormatPicker v-model="format" :disabled="isRunning" />
+
+            <ConverterOptions
+                v-model:qualities="qualities"
+                v-model:reduce-colors="reduceColors"
+                v-model:resize="resize"
+                :format="format"
+                :disabled="isRunning"
+            />
 
             <div
                 class="sticky bottom-0 z-10 -my-3 grid bg-background pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:static"

@@ -132,7 +132,8 @@ features/converter/
     │   ├── decodeWasm.ts
     │   ├── decodeHeic.ts
     │   ├── canvasIsReliable.ts     wykrywa szum w odczycie canvas
-    │   └── encoders.ts             zapis, jeden wpis na format
+    │   ├── encodeImage.ts          zapis, jeden wpis na format
+    │   └── encodeReducedPng.ts     PNG z paletą 256 kolorów
     └── worker/
         ├── converter.worker.ts     odbiera i wysyła wiadomości
         ├── protocol.ts             typy wiadomości
@@ -254,12 +255,14 @@ Metadane nie trafiają do wyniku, bo zapisujemy same piksele. Dlatego **zawsze o
 | Zapis WebP                   | `@jsquash/webp`                    | Apache-2.0 | 102 KB              |
 | Zapis AVIF                   | `@jsquash/avif`                    | Apache-2.0 | 842 KB              |
 | Skalowanie                   | `@jsquash/resize`                  | Apache-2.0 | 15 KB               |
+| PNG z paletą 256 kolorów     | `upng-js`                          | MIT        | brak, czysty JS     |
 | Nagłówki plików              | `image-size`                       | MIT        |                     |
 
 Rozmiary zmierzyłem 29 grudnia 2026 na bieżących wersjach paczek. Każdy kodek pobiera się dopiero przy pierwszym użyciu.
 
 ### Znane pułapki
 
+- **Biblioteka do palety PNG.** `libimagequant` daje ładniejsze przejścia, ale jest na GPL albo płatnej licencji. `upng-js` nie robi ditheringu, więc na gładkich gradientach widać pasy. Dlatego opcja jest domyślnie wyłączona. Obrazów poniżej 1024 pikseli nie przyjmuje poprawnie, więc zapisujemy je bezstratnie.
 - **Szum w canvas.** Brave, tryb prywatny Firefoksa i Safari potrafią lekko zmieniać piksele czytane z canvas, żeby utrudnić śledzenie. Dla konwertera to cicha utrata jakości. `canvasIsReliable.ts` rysuje przy starcie workera znany wzór i porównuje odczyt. Gdy się różni, czytamy przez jSquash.
 - **Dekoder zapasowy a kolory.** Dekodery jSquash nie zamieniają profilu P3 na sRGB. Plik z innym profilem dostaje ostrzeżenie `color_profile_ignored`.
 - **Limit canvas na iOS.** Przed iOS 18 było to 16,7 MP, potem według testów 67 MP. Zdjęcie 24 MP na starszym iPhonie może się nie otworzyć.
@@ -309,14 +312,14 @@ object-src 'none'; base-uri 'self'; frame-ancestors 'none'
 
 ### Nazwy
 
-| Co                               | Zapis                            | Przykład                |
-| -------------------------------- | -------------------------------- | ----------------------- |
-| Komponent, strona, klasa TS      | PascalCase                       | `ConverterFileList.vue` |
-| Composable                       | `use` + camelCase                | `useConversionQueue.ts` |
-| Pozostałe pliki TS               | camelCase, nazwa głównej funkcji | `detectFormat.ts`       |
-| Katalog w `js/`                  | małe litery                      | `features/converter`    |
-| Kod i nazwy plików               | po angielsku                     |                         |
-| Dokumentacja i teksty interfejsu | po polsku                        |                         |
+| Co                            | Zapis                            | Przykład                |
+| ----------------------------- | -------------------------------- | ----------------------- |
+| Komponent, strona, klasa TS   | PascalCase                       | `ConverterFileList.vue` |
+| Composable                    | `use` + camelCase                | `useConversionQueue.ts` |
+| Pozostałe pliki TS            | camelCase, nazwa głównej funkcji | `detectFormat.ts`       |
+| Katalog w `js/`               | małe litery                      | `features/converter`    |
+| Kod, nazwy plików i interfejs | po angielsku                     |                         |
+| Dokumentacja                  | po polsku                        |                         |
 
 Komponent ma co najmniej dwa słowa w nazwie, a części jednego modułu dzielą przedrostek (`Converter…`). Tak zaleca przewodnik stylu Vue.
 
@@ -501,7 +504,7 @@ Konwerter zdjęć działający w przeglądarce. Laravel 13, Inertia 3, Vue 3, Ty
 - `features/converter/engine` nie importuje Vue.
 - `components/ui` pochodzi z shadcn-vue. Zmiany wyglądu rób w miejscu użycia.
 - Nie edytuj `resources/js/{actions,routes,wayfinder}`, są generowane.
-- Kod po angielsku, dokumentacja i interfejs po polsku.
+- Kod i interfejs po angielsku, dokumentacja po polsku.
 - Bez warstw i opcji na przyszłość. Bez komentarzy powtarzających kod.
 
 ## Dokumentacja
@@ -515,14 +518,14 @@ Regułę dopisujemy, gdy agent popełni błąd, którego by uniknęła. Regułę
 
 ## 11. Jak system ma rosnąć
 
-| Gdy pojawi się             | Robimy                                                                                            |
-| -------------------------- | ------------------------------------------------------------------------------------------------- |
-| Nowy format                | Wpis w `formats.ts`, koder w `encoders.ts` lub dekoder, zdjęcie testowe, wpis na stronie licencji |
-| Presety na koncie          | `features/presets/` oraz model, Form Request i Policy w Laravelu                                  |
-| Konwersja na serwerze      | Druga implementacja `Converter`, wybierana w `ImageConverter.vue`. Pozostałe komponenty bez zmian |
-| Drugi język                | Biblioteka i18n zamiast `messages.ts`                                                             |
-| Podstrony dla wyszukiwarek | Włączenie SSR i proces Node na serwerze                                                           |
-| Panel administratora       | Osobna decyzja, prawdopodobnie Filament zamiast własnych ekranów                                  |
+| Gdy pojawi się             | Robimy                                                                                               |
+| -------------------------- | ---------------------------------------------------------------------------------------------------- |
+| Nowy format                | Wpis w `formats.ts`, koder w `encodeImage.ts` lub dekoder, zdjęcie testowe, wpis na stronie licencji |
+| Presety na koncie          | `features/presets/` oraz model, Form Request i Policy w Laravelu                                     |
+| Konwersja na serwerze      | Druga implementacja `Converter`, wybierana w `ImageConverter.vue`. Pozostałe komponenty bez zmian    |
+| Drugi język                | Biblioteka i18n zamiast `messages.ts`                                                                |
+| Podstrony dla wyszukiwarek | Włączenie SSR i proces Node na serwerze                                                              |
+| Panel administratora       | Osobna decyzja, prawdopodobnie Filament zamiast własnych ekranów                                     |
 
 ## Źródła
 

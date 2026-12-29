@@ -1,61 +1,89 @@
 import type { ConversionErrorCode } from './engine/types';
 
-const pluralRules = new Intl.PluralRules('pl');
-
-type PluralForms = { one: string; few: string; many: string };
-
-function plural(count: number, forms: PluralForms): string {
-    const rule = pluralRules.select(count);
-    const form = rule === 'one' || rule === 'few' ? forms[rule] : forms.many;
-
-    return `${count} ${form}`;
-}
+const plural = (count: number, word: string) =>
+    `${count} ${word}${count === 1 ? '' : 's'}`;
 
 export const messages = {
-    titleLines: ['Zmień format zdjęć.', 'Bez wysyłania.'],
+    titleLines: ['Convert your images.', 'No uploads.'],
     description:
-        'Konwersja działa w Twojej przeglądarce, więc zdjęcia zostają na Twoim urządzeniu.',
-    choose: 'Wybierz zdjęcia',
-    addMore: 'Dodaj więcej',
-    clear: 'Wyczyść listę',
-    dropHint: 'Możesz też upuścić je na stronę albo wkleić ze schowka.',
-    dropActive: 'Puść tutaj',
-    formats: 'JPEG, PNG, WebP i AVIF',
-    chooseFormat: 'Zamień na',
-    convert: (format: string) => `Konwertuj na ${format}`,
-    stop: 'Zatrzymaj',
+        'Everything runs in your browser, so your photos stay on your device.',
+    choose: 'Choose images',
+    addMore: 'Add more',
+    clear: 'Clear list',
+    dropHint: 'You can also drop them on the page or paste from the clipboard.',
+    dropActive: 'Drop here',
+    formats: 'JPEG, PNG, WebP and AVIF',
+    chooseFormat: 'Convert to',
+    options: 'Options',
+    quality: 'Quality',
+    qualityHint: 'Lower quality makes a smaller file with less detail.',
+    reduceColors: 'Limit to 256 colors',
+    reduceColorsHint:
+        'Makes the file much smaller. Smooth gradients may show bands.',
+    size: 'Size',
+    originalSize: 'Original',
+    maxWidth: 'Max width',
+    maxWidthInput: 'Max width in pixels',
+    convert: (format: string) => `Convert to ${format}`,
+    stop: 'Stop',
     bang: 'BAM!',
     crash: {
-        windowTitle: 'Nie odpowiada',
+        windowTitle: 'Not responding',
         description:
-            'Twoje zdjęcie napotkało problem i musi zmienić format. Zbieramy piksele, a potem uruchomimy je ponownie.',
-        progress: (percent: number) => `Ukończono: ${percent}%`,
-        code: 'Kod zatrzymania: ZA_DUZO_MEGABAJTOW',
+            "Your photo ran into a problem and needs to change its format. We're collecting some pixels, and then we'll restart it for you.",
+        progress: (percent: number) => `${percent}% complete`,
+        code: 'Stop code: TOO_MANY_MEGABYTES',
     },
     wanted: {
-        title: 'POSZUKIWANY',
-        condition: 'ŻYWY LUB SKOMPRESOWANY',
-        reward: 'NAGRODA',
-        amount: '1 000 000 PIKSELI',
-        caught: 'ZŁAPANY',
+        title: 'WANTED',
+        condition: 'ALIVE OR COMPRESSED',
+        reward: 'REWARD',
+        amount: '1,000,000 PIXELS',
+        caught: 'CAUGHT',
     },
-    processing: 'Konwertuję…',
-    download: (name: string) => `Pobierz ${name}`,
+    processing: 'Converting…',
+    download: (name: string) => `Download ${name}`,
     downloadAll: (count: number) =>
-        count === 1 ? 'Pobierz zdjęcie' : 'Pobierz wszystkie (ZIP)',
-    compare: 'Przed i po',
-    compareFile: (name: string) => `Porównaj przed i po: ${name}`,
-    compareSlider: 'Przesuń, żeby porównać zdjęcia',
-    before: 'Przed',
+        count === 1 ? 'Download image' : 'Download all (ZIP)',
+    compare: 'Before and after',
+    compareFile: (name: string) => `Compare before and after: ${name}`,
+    compareSlider: 'Drag to compare the images',
+    before: 'Before',
     errors: {
         unreadable:
-            'Nie udało się otworzyć. Plik jest uszkodzony albo ta przeglądarka go nie czyta.',
-        too_many_pixels: 'Zdjęcie jest za duże. Limit to 100 megapikseli.',
-        encoding_failed: 'Zapis się nie udał. Spróbuj innego formatu.',
+            "This file won't open. It is damaged, or your browser can't read it.",
+        too_many_pixels:
+            'This image is too large. The limit is 100 megapixels.',
+        encoding_failed: 'Saving failed. Try another format.',
     } satisfies Record<ConversionErrorCode, string>,
-    fileCount: (count: number) =>
-        plural(count, { one: 'zdjęcie', few: 'zdjęcia', many: 'zdjęć' }),
+    fileCount: (count: number) => plural(count, 'image'),
     rejected: (count: number) =>
-        `Pominięto ${plural(count, { one: 'plik', few: 'pliki', many: 'plików' })}. Obsługujemy JPEG, PNG, WebP i AVIF.`,
-    remove: (name: string) => `Usuń ${name}`,
+        `Skipped ${plural(count, 'file')}. We support JPEG, PNG, WebP and AVIF.`,
+    remove: (name: string) => `Remove ${name}`,
+    questions: [
+        {
+            question: 'Where do my photos go?',
+            answer: 'Nowhere. The converter is code that your browser downloads and runs, so the files never leave your device.',
+        },
+        {
+            question: 'Which format should I pick?',
+            answer: 'WebP for websites: it is usually smaller than JPG and works in every current browser. AVIF is often smaller still, but slower to save. JPG when the file has to open everywhere, but it turns transparent backgrounds white. PNG for logos and screenshots that must stay sharp.',
+        },
+        {
+            question: 'Can I convert many images at once?',
+            answer: 'Yes. Add as many as you like and download them in one ZIP file. A single image can have up to 100 megapixels.',
+        },
+        {
+            question: 'Does it keep location and camera data?',
+            answer: 'No. The new file has only the picture, so the place and date it was taken are gone. Keep the original if you need them.',
+        },
+        {
+            question: 'How do I make a file even smaller?',
+            answer: 'Open Options after you add an image. You can lower the quality, make the image smaller, or limit a PNG to 256 colors.',
+        },
+        {
+            question: 'Why did a UFO take my photo?',
+            answer: 'Progress bars are boring. Every conversion plays a random animation instead. If you turned on reduced motion in your system, they stay off.',
+        },
+    ],
 };

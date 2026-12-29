@@ -1,6 +1,6 @@
 import { computed, onScopeDispose, ref } from 'vue';
 import { ConversionError } from '../engine/ConversionError';
-import type { Converter, OutputFormat } from '../engine/types';
+import type { ConversionOptions, Converter } from '../engine/types';
 import type { ConversionJob } from '../types';
 
 export function useConversionQueue(converter: Converter) {
@@ -24,31 +24,25 @@ export function useConversionQueue(converter: Converter) {
         jobs.value = jobs.value.filter((job) => job.id !== id);
     }
 
-    function needsConversion({ state }: ConversionJob, format: OutputFormat) {
-        switch (state.status) {
-            case 'done':
-                return state.result.format !== format;
-            case 'failed':
-                return state.format !== format;
-            default:
-                return true;
-        }
+    function needsConversion(
+        { state }: ConversionJob,
+        options: ConversionOptions,
+    ) {
+        return state.status === 'done' || state.status === 'failed'
+            ? JSON.stringify(state.options) !== JSON.stringify(options)
+            : true;
     }
 
     async function convert(
         job: ConversionJob,
-        format: OutputFormat,
+        options: ConversionOptions,
         signal: AbortSignal,
     ) {
         job.state = { status: 'processing' };
 
         try {
-            const result = await converter.convert(
-                job.file,
-                { format },
-                signal,
-            );
-            job.state = { status: 'done', result };
+            const result = await converter.convert(job.file, options, signal);
+            job.state = { status: 'done', result, options };
         } catch (error) {
             if (signal.aborted) {
                 job.state = { status: 'idle' };
@@ -57,7 +51,7 @@ export function useConversionQueue(converter: Converter) {
 
                 job.state = {
                     status: 'failed',
-                    format,
+                    options,
                     code:
                         error instanceof ConversionError
                             ? error.code
@@ -67,7 +61,7 @@ export function useConversionQueue(converter: Converter) {
         }
     }
 
-    async function start(format: OutputFormat) {
+    async function start(options: ConversionOptions) {
         if (run.value) {
             return;
         }
@@ -76,7 +70,7 @@ export function useConversionQueue(converter: Converter) {
         run.value = controller;
 
         const pending = jobs.value.filter((job) =>
-            needsConversion(job, format),
+            needsConversion(job, options),
         );
 
         try {
@@ -86,7 +80,7 @@ export function useConversionQueue(converter: Converter) {
                 }
 
                 if (jobs.value.includes(job)) {
-                    await convert(job, format, controller.signal);
+                    await convert(job, options, controller.signal);
                 }
             }
         } finally {

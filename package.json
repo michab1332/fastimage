@@ -17,6 +17,7 @@
         "@jsquash/avif": "2.1.1",
         "@jsquash/jpeg": "1.6.0",
         "@jsquash/oxipng": "2.3.0",
+        "@jsquash/resize": "2.1.1",
         "@jsquash/webp": "1.5.0",
         "@lucide/vue": "^1.17.0",
         "@vueuse/core": "^12.8.2",
@@ -28,6 +29,7 @@
         "tailwind-merge": "^3.2.0",
         "tailwindcss": "^4.1.1",
         "tw-animate-css": "^1.2.5",
+        "upng-js": "2.1.0",
         "vue": "^3.5.13",
         "vue-input-otp": "^0.3.2",
         "vue-sonner": "^2.0.0"
@@ -36,6 +38,7 @@
         "@laravel/vite-plugin-wayfinder": "^0.1.3",
         "@tailwindcss/vite": "^4.1.11",
         "@types/node": "^22.13.5",
+        "@types/upng-js": "2.1.5",
         "@vitejs/plugin-vue": "^6.0.0",
         "concurrently": "^10.0.3",
         "typescript": "^5.2.2",
