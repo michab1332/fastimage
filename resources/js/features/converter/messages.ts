@@ -24,7 +24,7 @@ export const messages = {
     chooseFormat: 'Zamień na',
     convert: (format: string) => `Konwertuj na ${format}`,
     stop: 'Zatrzymaj',
-    processing: 'W niszczarce…',
+    processing: 'Konwertuję…',
     download: (name: string) => `Pobierz ${name}`,
     downloadAll: (count: number) =>
         count === 1 ? 'Pobierz zdjęcie' : 'Pobierz wszystkie (ZIP)',

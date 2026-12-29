@@ -6,8 +6,10 @@ import {
     useResizeObserver,
 } from '@vueuse/core';
 import { onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue';
+import { loadEffect, pickEffect } from '../effects';
+import type { EffectName } from '../effects';
+import { Stage } from '../effects/Stage';
 import { messages } from '../messages';
-import { Shredder } from '../shredder/Shredder';
 import type { ConversionJob } from '../types';
 import ConverterResultSummary from './ConverterResultSummary.vue';
 
@@ -26,7 +28,8 @@ const isPlaying = ref(false);
 
 const playlist: ConversionJob[] = [];
 
-let shredder: Shredder | null = null;
+let stage: Stage | null = null;
+let previousEffect: EffectName | null = null;
 
 function loadPreview(blob: Blob) {
     return createImageBitmap(blob, {
@@ -40,14 +43,22 @@ async function showStill(job: ConversionJob | null) {
 
     if (!isPlaying.value) {
         shown.value = job;
-        shredder?.show(photo);
+        stage?.show(photo);
     }
 }
 
-async function play(job: ConversionJob, stage: Shredder) {
-    const photo = await loadPreview(job.file);
+async function play(job: ConversionJob, stage: Stage) {
+    const effectName = pickEffect(previousEffect);
+    const [photo, effect] = await Promise.all([
+        loadPreview(job.file),
+        loadEffect(effectName),
+    ]);
+
+    previousEffect = effectName;
 
     if (!photo) {
+        effect.dispose();
+
         return;
     }
 
@@ -60,7 +71,7 @@ async function play(job: ConversionJob, stage: Shredder) {
     }
 
     if (reducedMotion.value === 'no-preference') {
-        await stage.shred();
+        await stage.destroy(effect);
     }
 
     await until(() => job.state.status).not.toBe('processing');
@@ -71,14 +82,14 @@ async function play(job: ConversionJob, stage: Shredder) {
             : null;
 
     if (reducedMotion.value === 'no-preference') {
-        await stage.assemble(result ?? photo);
+        await stage.rebuild(result ?? photo);
     } else {
         stage.show(result ?? photo);
     }
 }
 
 async function playAll() {
-    if (isPlaying.value || !shredder) {
+    if (isPlaying.value || !stage) {
         return;
     }
 
@@ -89,8 +100,8 @@ async function playAll() {
             continue;
         }
 
-        shredder.speed = 1 + playlist.length * 0.4;
-        await play(job, shredder);
+        stage.speed = 1 + playlist.length * 0.4;
+        await play(job, stage);
     }
 
     isPlaying.value = false;
@@ -122,27 +133,27 @@ watch(
 
 useResizeObserver(canvas, ([entry]) => {
     if (entry) {
-        shredder?.resize(entry.contentRect.width, entry.contentRect.height);
+        stage?.resize(entry.contentRect.width, entry.contentRect.height);
     }
 });
 
 // The bar takes its colour from the theme, which a canvas does not follow.
 useMutationObserver(
     () => globalThis.document?.documentElement,
-    () => shredder?.draw(),
+    () => stage?.draw(),
     { attributeFilter: ['class'] },
 );
 
 onMounted(() => {
     if (canvas.value) {
-        shredder = new Shredder(canvas.value);
+        stage = new Stage(canvas.value);
         void showStill(props.jobs[0] ?? null);
     }
 });
 
 onBeforeUnmount(() => {
     playlist.length = 0;
-    shredder?.destroy();
+    stage?.dispose();
 });
 </script>
 

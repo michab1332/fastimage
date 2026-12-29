@@ -13,7 +13,7 @@ import ConverterCompareDialog from './ConverterCompareDialog.vue';
 import ConverterDropzone from './ConverterDropzone.vue';
 import ConverterFileList from './ConverterFileList.vue';
 import ConverterFormatPicker from './ConverterFormatPicker.vue';
-import ConverterShredder from './ConverterShredder.vue';
+import ConverterStage from './ConverterStage.vue';
 
 const queue = useConversionQueue(new WorkerConverter());
 const { jobs, isRunning } = queue;
@@ -98,7 +98,7 @@ function downloadJob({ file, state }: ConversionJob) {
         v-else
         class="grid flex-1 gap-x-16 gap-y-6 lg:grid-cols-[minmax(0,28rem)_minmax(0,1fr)]"
     >
-        <ConverterShredder
+        <ConverterStage
             :jobs="jobs"
             class="h-[48svh] lg:sticky lg:top-6 lg:order-last lg:h-[calc(100svh-10rem)]"
             @compare="comparedJob = $event"
