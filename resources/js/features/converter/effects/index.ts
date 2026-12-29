@@ -15,6 +15,7 @@ const effects = {
     otherside: async () =>
         new (await import('./otherside/OtherSideEffect')).OtherSideEffect(),
     comic: async () => new (await import('./comic/ComicEffect')).ComicEffect(),
+    crash: async () => new (await import('./crash/CrashEffect')).CrashEffect(),
 } satisfies Record<string, () => Promise<ConversionEffect>>;
 
 export type EffectName = keyof typeof effects;
@@ -33,7 +34,7 @@ export function pickEffect(previous: EffectName | null): EffectName {
     );
 }
 
-/** Falls back to the shredder, the only effect that works without WebGL. */
+/** Falls back to the shredder, which works without WebGL. */
 export function loadEffect(name: EffectName): Promise<ConversionEffect> {
     return effects[name]().catch((error: unknown) => {
         console.warn(error);
