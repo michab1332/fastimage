@@ -24,11 +24,14 @@ const { open, onChange } = useFileDialog({
 
 onChange(select);
 
-const { isOverDropZone } = useDropZone(() => document.documentElement, {
-    onDrop: select,
-});
+const { isOverDropZone } = useDropZone(
+    () => globalThis.document?.documentElement,
+    {
+        onDrop: select,
+    },
+);
 
-useEventListener(document, 'paste', (event) => {
+useEventListener('paste', (event) => {
     select(event.clipboardData?.files);
 });
 </script>
