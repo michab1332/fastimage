@@ -20,6 +20,8 @@ const effects = {
         new (await import('./polaroid/PolaroidEffect')).PolaroidEffect(),
     origami: async () =>
         new (await import('./origami/OrigamiEffect')).OrigamiEffect(),
+    blocks: async () =>
+        new (await import('./blocks/BlocksEffect')).BlocksEffect(),
 } satisfies Record<string, () => Promise<ConversionEffect>>;
 
 export type EffectName = keyof typeof effects;
