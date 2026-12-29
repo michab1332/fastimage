@@ -35,6 +35,8 @@ const effects = {
         new (await import('./thunder/ThunderEffect')).ThunderEffect(),
     crystals: async () =>
         new (await import('./crystals/CrystalsEffect')).CrystalsEffect(),
+    portal: async () =>
+        new (await import('./portal/PortalEffect')).PortalEffect(),
 } satisfies Record<string, () => Promise<ConversionEffect>>;
 
 export type EffectName = keyof typeof effects;
