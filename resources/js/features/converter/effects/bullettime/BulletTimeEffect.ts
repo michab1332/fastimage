@@ -1,4 +1,5 @@
 import { drawBar } from '../bar';
+import { drawDarkness } from '../darkness';
 import { between, clamp, ease } from '../easing';
 import { middleOf, shatter } from '../glass/shatter';
 import type { Point } from '../glass/shatter';
@@ -119,7 +120,7 @@ export class BulletTimeEffect implements ConversionEffect {
         const { gl } = program;
         const frozen = this.frozenness(scene);
 
-        drawDarkness(scene, frozen);
+        drawDarkness(scene, frozen, '5 20 12');
         drawBar(context, rect);
 
         program.setUniform('uPixelRatio', program.prepare(width, height));
@@ -444,21 +445,4 @@ function createChunk(corners: Point[], impact: Point, reach: number): Chunk {
         axis: { x: Math.cos(tilt), y: Math.sin(tilt), z: 0 },
         angle: spread(0.2 + force * 2.4),
     };
-}
-
-/** A dim surrounding that fades out before the edges of the stage. */
-function drawDarkness({ context, width, height }: Scene, strength: number) {
-    const shade = context.createRadialGradient(0, 0, 0, 0, 0, 1);
-
-    shade.addColorStop(0, `rgb(5 20 12 / ${strength * 0.92})`);
-    shade.addColorStop(0.55, `rgb(5 20 12 / ${strength * 0.82})`);
-    shade.addColorStop(0.8, `rgb(5 20 12 / ${strength * 0.32})`);
-    shade.addColorStop(1, 'rgb(5 20 12 / 0)');
-
-    context.save();
-    context.translate(width / 2, height / 2);
-    context.scale(width / 2, height / 2);
-    context.fillStyle = shade;
-    context.fillRect(-1, -1, 2, 2);
-    context.restore();
 }
