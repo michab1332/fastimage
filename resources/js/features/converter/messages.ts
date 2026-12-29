@@ -24,6 +24,14 @@ export const messages = {
     chooseFormat: 'Zamień na',
     convert: (format: string) => `Konwertuj na ${format}`,
     stop: 'Zatrzymaj',
+    bang: 'BAM!',
+    crash: {
+        windowTitle: 'Nie odpowiada',
+        description:
+            'Twoje zdjęcie napotkało problem i musi zmienić format. Zbieramy piksele, a potem uruchomimy je ponownie.',
+        progress: (percent: number) => `Ukończono: ${percent}%`,
+        code: 'Kod zatrzymania: ZA_DUZO_MEGABAJTOW',
+    },
     processing: 'Konwertuję…',
     download: (name: string) => `Pobierz ${name}`,
     downloadAll: (count: number) =>

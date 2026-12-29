@@ -6,6 +6,16 @@ const effects = {
         new (await import('./shredder/ShredderEffect')).ShredderEffect(),
     fire: async () => new (await import('./fire/FireEffect')).FireEffect(),
     glass: async () => new (await import('./glass/GlassEffect')).GlassEffect(),
+    blackhole: async () =>
+        new (await import('./blackhole/BlackHoleEffect')).BlackHoleEffect(),
+    dust: async () => new (await import('./dust/DustEffect')).DustEffect(),
+    rain: async () => new (await import('./rain/RainEffect')).RainEffect(),
+    charge: async () =>
+        new (await import('./charge/ChargeEffect')).ChargeEffect(),
+    otherside: async () =>
+        new (await import('./otherside/OtherSideEffect')).OtherSideEffect(),
+    comic: async () => new (await import('./comic/ComicEffect')).ComicEffect(),
+    crash: async () => new (await import('./crash/CrashEffect')).CrashEffect(),
 } satisfies Record<string, () => Promise<ConversionEffect>>;
 
 export type EffectName = keyof typeof effects;
@@ -24,7 +34,7 @@ export function pickEffect(previous: EffectName | null): EffectName {
     );
 }
 
-/** Falls back to the shredder, the only effect that works without WebGL. */
+/** Falls back to the shredder, which works without WebGL. */
 export function loadEffect(name: EffectName): Promise<ConversionEffect> {
     return effects[name]().catch((error: unknown) => {
         console.warn(error);
