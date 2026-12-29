@@ -29,6 +29,7 @@ const effects = {
         new (await import('./wanted/WantedEffect')).WantedEffect(),
     freeze: async () =>
         new (await import('./freeze/FreezeEffect')).FreezeEffect(),
+    beach: async () => new (await import('./beach/BeachEffect')).BeachEffect(),
 } satisfies Record<string, () => Promise<ConversionEffect>>;
 
 export type EffectName = keyof typeof effects;
