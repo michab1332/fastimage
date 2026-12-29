@@ -1,4 +1,5 @@
 import { drawBar } from '../bar';
+import { between, ease } from '../easing';
 import { fullscreenVertex } from '../fullscreen';
 import { PhotoProgram } from '../PhotoProgram';
 import type { ConversionEffect, Scene } from '../types';
@@ -14,12 +15,6 @@ type Passage = {
 
 /** The photo shrinks a little to leave room for the fog around it. */
 const smallest = 0.84;
-
-const clamp = (value: number) => Math.min(Math.max(value, 0), 1);
-const ease = (t: number) => t * t * (3 - 2 * t);
-/** How much of the part between two moments has passed, from 0 to 1. */
-const between = (progress: number, from: number, to: number) =>
-    clamp((progress - from) / (to - from));
 
 /**
  * The photo flickers like a failing lamp and flips upside down into its cold,

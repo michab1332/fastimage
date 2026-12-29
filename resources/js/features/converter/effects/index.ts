@@ -16,6 +16,27 @@ const effects = {
         new (await import('./otherside/OtherSideEffect')).OtherSideEffect(),
     comic: async () => new (await import('./comic/ComicEffect')).ComicEffect(),
     crash: async () => new (await import('./crash/CrashEffect')).CrashEffect(),
+    polaroid: async () =>
+        new (await import('./polaroid/PolaroidEffect')).PolaroidEffect(),
+    origami: async () =>
+        new (await import('./origami/OrigamiEffect')).OrigamiEffect(),
+    blocks: async () =>
+        new (await import('./blocks/BlocksEffect')).BlocksEffect(),
+    snake: async () => new (await import('./snake/SnakeEffect')).SnakeEffect(),
+    bullettime: async () =>
+        new (await import('./bullettime/BulletTimeEffect')).BulletTimeEffect(),
+    wanted: async () =>
+        new (await import('./wanted/WantedEffect')).WantedEffect(),
+    freeze: async () =>
+        new (await import('./freeze/FreezeEffect')).FreezeEffect(),
+    beach: async () => new (await import('./beach/BeachEffect')).BeachEffect(),
+    ufo: async () => new (await import('./ufo/UfoEffect')).UfoEffect(),
+    thunder: async () =>
+        new (await import('./thunder/ThunderEffect')).ThunderEffect(),
+    crystals: async () =>
+        new (await import('./crystals/CrystalsEffect')).CrystalsEffect(),
+    portal: async () =>
+        new (await import('./portal/PortalEffect')).PortalEffect(),
 } satisfies Record<string, () => Promise<ConversionEffect>>;
 
 export type EffectName = keyof typeof effects;

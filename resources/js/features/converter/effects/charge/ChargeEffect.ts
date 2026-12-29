@@ -1,4 +1,5 @@
 import { barY, drawBar } from '../bar';
+import { clamp, ease, easeOutBack, random } from '../easing';
 import { fullscreenVertex } from '../fullscreen';
 import { PhotoProgram } from '../PhotoProgram';
 import type { ConversionEffect, Rect, Scene } from '../types';
@@ -22,17 +23,6 @@ const spaceAbove = 0.72;
 /** Share of the rebuild in which the photo pulls itself together to burst. */
 const windUp = 0.16;
 const crumbCount = 18;
-
-const clamp = (value: number) => Math.min(Math.max(value, 0), 1);
-const easeInOut = (t: number) => t * t * (3 - 2 * t);
-/** Shoots past 1 before it settles there. */
-const easeOutBack = (t: number) => 1 + 2.7 * (t - 1) ** 3 + 1.7 * (t - 1) ** 2;
-/** A repeatable random number from 0 to 1. */
-const random = (seed: number) => {
-    const value = Math.sin(seed * 127.1) * 43758.5453;
-
-    return value - Math.floor(value);
-};
 
 /**
  * The photo gathers energy: it shakes, glows and rises in a golden aura until
@@ -104,7 +94,7 @@ export class ChargeEffect implements ConversionEffect {
 
         switch (phase) {
             case 'destroy': {
-                const gathered = easeInOut(clamp((progress - 0.12) / 0.75));
+                const gathered = ease(clamp((progress - 0.12) / 0.75));
 
                 return {
                     power: gathered * (0.95 + pulse * 0.05),
@@ -125,7 +115,7 @@ export class ChargeEffect implements ConversionEffect {
                     crumbs: 1,
                 };
             case 'rebuild': {
-                const squeeze = easeInOut(clamp(progress / windUp));
+                const squeeze = ease(clamp(progress / windUp));
 
                 if (progress < windUp) {
                     return {

@@ -99,3 +99,21 @@ function clipToSide(
         return [crossing, ...kept];
     });
 }
+
+export function middleOf(corners: Point[]): Point {
+    return {
+        x: corners.reduce((sum, { x }) => sum + x, 0) / corners.length,
+        y: corners.reduce((sum, { y }) => sum + y, 0) / corners.length,
+    };
+}
+
+export function distanceToLine(point: Point, from: Point, to: Point): number {
+    const length = Math.hypot(to.x - from.x, to.y - from.y) || 1;
+
+    return (
+        Math.abs(
+            (to.x - from.x) * (point.y - from.y) -
+                (to.y - from.y) * (point.x - from.x),
+        ) / length
+    );
+}

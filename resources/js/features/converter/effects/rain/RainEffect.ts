@@ -1,4 +1,5 @@
 import { drawBar } from '../bar';
+import { clamp } from '../easing';
 import { fullscreenVertex } from '../fullscreen';
 import { PhotoProgram } from '../PhotoProgram';
 import type { ConversionEffect, Scene } from '../types';
@@ -6,8 +7,6 @@ import { drawGlyphs, sheetSize } from './glyphs';
 import fragment from './rain.frag.glsl?raw';
 
 const cell = { width: 11, height: 14 };
-
-const clamp = (value: number) => Math.min(Math.max(value, 0), 1);
 
 /**
  * Drops turn the photo into falling green code. Once the result is ready, the

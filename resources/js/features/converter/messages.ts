@@ -32,6 +32,13 @@ export const messages = {
         progress: (percent: number) => `Ukończono: ${percent}%`,
         code: 'Kod zatrzymania: ZA_DUZO_MEGABAJTOW',
     },
+    wanted: {
+        title: 'POSZUKIWANY',
+        condition: 'ŻYWY LUB SKOMPRESOWANY',
+        reward: 'NAGRODA',
+        amount: '1 000 000 PIKSELI',
+        caught: 'ZŁAPANY',
+    },
     processing: 'Konwertuję…',
     download: (name: string) => `Pobierz ${name}`,
     downloadAll: (count: number) =>

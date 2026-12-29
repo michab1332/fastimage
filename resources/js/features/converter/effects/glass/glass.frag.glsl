@@ -15,7 +15,7 @@ uniform float uGleam; // position of the light sweeping over the healed glass
 
 in vec3 vNormal;
 in vec2 vUv;
-in float vEdge;
+in float vExtra; // distance to the edge of the shard
 
 out vec4 outColor;
 
@@ -38,8 +38,8 @@ void main() {
     float glint = pow(max(dot(isBack ? -normal : normal, HALFWAY), 0.0), 90.0) * uLoose;
 
     float reached = 1.0 - smoothstep(uCracked - 40.0, uCracked, distance(vUv * uSize, uImpact));
-    float edge = (1.0 - smoothstep(0.4, 1.4, vEdge)) * 0.85;
-    float bevel = (1.0 - smoothstep(0.0, 7.0, vEdge)) * 0.22;
+    float edge = (1.0 - smoothstep(0.4, 1.4, vExtra)) * 0.85;
+    float bevel = (1.0 - smoothstep(0.0, 7.0, vExtra)) * 0.22;
     float crack = max(edge, bevel) * reached * uCrackStrength;
 
     float sweep = (vUv.x + vUv.y * 0.45 - uGleam) / 0.1;
