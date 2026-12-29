@@ -23,6 +23,8 @@ const effects = {
     blocks: async () =>
         new (await import('./blocks/BlocksEffect')).BlocksEffect(),
     snake: async () => new (await import('./snake/SnakeEffect')).SnakeEffect(),
+    bullettime: async () =>
+        new (await import('./bullettime/BulletTimeEffect')).BulletTimeEffect(),
 } satisfies Record<string, () => Promise<ConversionEffect>>;
 
 export type EffectName = keyof typeof effects;
