@@ -47,6 +47,7 @@ const effects = {
     melt: async () => new (await import('./melt/MeltEffect')).MeltEffect(),
     charm: async () => new (await import('./charm/CharmEffect')).CharmEffect(),
     dog: async () => new (await import('./dog/DogEffect')).DogEffect(),
+    snack: async () => new (await import('./snack/SnackEffect')).SnackEffect(),
 } satisfies Record<string, () => Promise<ConversionEffect>>;
 
 export type EffectName = keyof typeof effects;
