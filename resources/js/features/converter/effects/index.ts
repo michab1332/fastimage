@@ -42,6 +42,7 @@ const effects = {
     sword: async () => new (await import('./sword/SwordEffect')).SwordEffect(),
     shield: async () =>
         new (await import('./shield/ShieldEffect')).ShieldEffect(),
+    blast: async () => new (await import('./blast/BlastEffect')).BlastEffect(),
 } satisfies Record<string, () => Promise<ConversionEffect>>;
 
 export type EffectName = keyof typeof effects;
