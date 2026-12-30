@@ -9,8 +9,8 @@ import fragment from './hand.frag.glsl?raw';
 /** When the sign leaves the hand, in seconds. */
 export const castAt = 1.15;
 const handGoneAt = 1.75;
-/** The hand is blurry in the dark anyway, so it gets fewer pixels. */
-const sharpness = 0.75;
+/** Pixels of the hand per pixel of the stage; every one of them is expensive. */
+const sharpness = 0.8;
 
 export type Sign = {
     glyph: keyof typeof glyphs;
@@ -29,12 +29,15 @@ type Finger = {
 };
 
 const fingers: Finger[] = [
-    { x: 0.17, y: -0.13, length: 0.35, radius: 0.05, lean: 0.62 },
-    { x: 0.15, y: 0.09, length: 0.38, radius: 0.041, lean: 0.17 },
-    { x: 0.05, y: 0.115, length: 0.43, radius: 0.043, lean: 0.04 },
-    { x: -0.05, y: 0.09, length: 0.39, radius: 0.041, lean: -0.09 },
-    { x: -0.14, y: 0.04, length: 0.31, radius: 0.036, lean: -0.25 },
+    { x: 0.2, y: -0.125, length: 0.31, radius: 0.066, lean: 0.6 },
+    { x: 0.166, y: 0.07, length: 0.375, radius: 0.0575, lean: 0.12 },
+    { x: 0.049, y: 0.096, length: 0.41, radius: 0.06, lean: 0.02 },
+    { x: -0.069, y: 0.074, length: 0.38, radius: 0.0565, lean: -0.08 },
+    { x: -0.176, y: 0.022, length: 0.305, radius: 0.049, lean: -0.19 },
 ];
+
+/** How thick a finger is at each joint and at the tip. */
+const thickness = [1, 0.97, 0.87, 0.8];
 
 /** A gloved hand rises before the photo, draws a glowing sign and casts it. */
 export class SignCaster {
@@ -140,7 +143,7 @@ export class SignCaster {
                 joint.x,
                 joint.y,
                 joint.z,
-                radius * (1 - part * 0.1),
+                radius * (thickness[part] ?? 1),
             );
 
             const angle = bend * (0.55 + part * 0.85);
