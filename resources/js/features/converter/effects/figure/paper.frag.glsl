@@ -7,6 +7,9 @@ uniform vec2 uStage; // size of the stage in CSS pixels
 uniform float uPixelRatio;
 uniform float uConverted; // 1 once it is the new photo
 uniform float uLoose; // 0 for a flat photo, 1 for a sheet that catches light
+uniform vec2 uSheet; // size of the sheet, in the units of the bites
+uniform vec3 uBites[16]; // place and radius
+uniform float uBiteCount;
 
 in vec3 vNormal;
 in vec2 vUv;
@@ -17,11 +20,27 @@ void main() {
     vec2 point = gl_FragCoord.xy / uPixelRatio;
     point.y = uStage.y - point.y;
 
+    // How far the nearest bite is.
+    float left = 1e5;
+
+    for (int bite = 0; bite < int(uBiteCount); bite++) {
+        vec2 away = vUv * uSheet - uBites[bite].xy;
+        float teeth = 0.9 + 0.12 * abs(sin(atan(away.y, away.x) * 5.0 + float(bite)));
+
+        left = min(left, length(away) - uBites[bite].z * teeth);
+    }
+
+    if (left < 0.0) {
+        discard;
+    }
+
     vec4 color = mix(texture(uPhoto, vUv), texture(uResult, vUv), uConverted);
     vec3 normal = normalize(vNormal);
 
     // Something has to be there to bite into.
     color += vec4(0.97, 0.96, 0.93, 1.0) * (1.0 - color.a) * uLoose;
+    // The torn edge of the paper.
+    color.rgb = mix(color.rgb, vec3(0.99, 0.97, 0.92), smoothstep(3.6, 2.4, left));
 
     float light = dot(normal, normalize(vec3(-0.35, -0.5, 0.8))) - 0.8 * abs(normal.z);
 

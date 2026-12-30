@@ -4,10 +4,13 @@ import { aimCamera, createMeshProgram } from '../solids';
 import type { ConversionEffect, Rect, Scene } from '../types';
 import { rotate } from '../vector';
 import type { Vector } from '../vector';
-import { addPaper } from './addPaper';
-import { DogPainter } from './drawDog';
-import type { Drawing, Eyes } from './drawDog';
-import fragment from './paper.frag.glsl?raw';
+import { addPaper } from '../figure/addPaper';
+import { drawShadow } from '../figure/drawShadow';
+import { FigurePainter } from '../figure/FigurePainter';
+import fragment from '../figure/paper.frag.glsl?raw';
+import dog from './dog.glsl?raw';
+import { setDog } from './setDog';
+import type { Drawing, Eyes } from './setDog';
 import { blendPoses, buildSkeleton, gallop, poses } from './poses';
 import type { Pose } from './poses';
 
@@ -68,7 +71,7 @@ export class DogEffect implements ConversionEffect {
     readonly durations = { destroy: 3.9, hold: 1, rebuild: 3.1 };
 
     private readonly program = createMeshProgram(fragment);
-    private readonly painter = new DogPainter();
+    private readonly painter = new FigurePainter(dog, setDog);
     private clock = 0;
     private shot: Shot | null = null;
     private shotKey = '';
@@ -104,7 +107,12 @@ export class DogEffect implements ConversionEffect {
 
         drawBar(context, rect);
         this.drawPhoto(scene, layout, shot, mouth);
-        drawShadow(scene, shot, layout);
+        drawShadow(context, {
+            x: shot.x,
+            y: layout.ground,
+            size: layout.dog,
+            lift: shot.lift,
+        });
         this.painter.draw(context, shot, {
             x: shot.x,
             y: layout.ground - shot.lift,
@@ -587,25 +595,4 @@ function flyingPhoto(
             z: turned.z,
         };
     };
-}
-
-function drawShadow(
-    { context }: Scene,
-    { x, lift }: Shot,
-    { ground, dog }: Layout,
-) {
-    context.save();
-    context.fillStyle = 'rgb(19 13 28 / 0.34)';
-    context.beginPath();
-    context.ellipse(
-        x,
-        ground + dog * 0.02,
-        dog * 0.42 * (1 - (lift / dog) * 1.4),
-        dog * 0.035,
-        0,
-        0,
-        Math.PI * 2,
-    );
-    context.fill();
-    context.restore();
 }
