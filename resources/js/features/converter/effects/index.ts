@@ -50,6 +50,8 @@ const effects = {
     snack: async () => new (await import('./snack/SnackEffect')).SnackEffect(),
     box: async () => new (await import('./box/BoxEffect')).BoxEffect(),
     flock: async () => new (await import('./flock/FlockEffect')).FlockEffect(),
+    laundry: async () =>
+        new (await import('./laundry/LaundryEffect')).LaundryEffect(),
 } satisfies Record<string, () => Promise<ConversionEffect>>;
 
 export type EffectName = keyof typeof effects;
