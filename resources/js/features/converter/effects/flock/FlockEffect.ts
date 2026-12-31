@@ -4,6 +4,7 @@ import { addPaper } from '../figure/addPaper';
 import animal from '../figure/animal.glsl?raw';
 import { drawShadow } from '../figure/drawShadow';
 import { FigurePainter, placeFigure } from '../figure/FigurePainter';
+import { Layer } from '../figure/Layer';
 import fragment from '../figure/paper.frag.glsl?raw';
 import { setAnimal } from '../figure/setAnimal';
 import type { PhotoProgram } from '../PhotoProgram';
@@ -64,8 +65,7 @@ export class FlockEffect implements ConversionEffect {
     /** Every pose is drawn once and used by the whole flock. */
     private readonly pictures = new Map<string, ImageBitmap>();
     /** The whole flock, drawn again only when it moves. */
-    private readonly layer = document.createElement('canvas');
-    private layerKey = '';
+    private readonly layer = new Layer();
     private clock = 0;
     private hasResult = false;
 
@@ -106,18 +106,13 @@ export class FlockEffect implements ConversionEffect {
         drawBar(context, rect);
         this.drawPhoto(scene, flock);
 
-        const key = [isEnding, step, width, height].join();
-
-        if (key !== this.layerKey) {
+        this.layer.draw(context, scene, [isEnding, step].join(), (layer) => {
             const birds = isEnding
                 ? leavingBirds(step / rate, step, flock, scene, size)
                 : eatingBirds(step / rate, step, flock, scene, size);
 
-            this.layerKey = key;
-            this.drawLayer(scene, birds, size);
-        }
-
-        context.drawImage(this.layer, 0, 0, width, height);
+            this.drawBirds(layer, scene, birds, size);
+        });
         this.drawFeathers(scene, size);
     }
 
@@ -130,24 +125,13 @@ export class FlockEffect implements ConversionEffect {
         }
     }
 
-    private drawLayer(
-        { width, height, rect }: Scene,
+    private drawBirds(
+        context: CanvasRenderingContext2D,
+        { rect }: Scene,
         birds: Bird[],
         size: number,
     ) {
-        const { layer } = this;
-        const context = layer.getContext('2d');
-        const ratio = Math.min(devicePixelRatio, 2);
         const ground = rect.y + rect.height + 1;
-
-        if (!context) {
-            return;
-        }
-
-        // A new size also clears the canvas.
-        layer.width = Math.round(width * ratio);
-        layer.height = Math.round(height * ratio);
-        context.scale(ratio, ratio);
 
         // The ones that stand further away go first.
         for (const bird of birds.toSorted(

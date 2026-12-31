@@ -1,9 +1,11 @@
 import { barHeight, drawBar } from '../bar';
 import { between, ease, easeOut, easeOutBack, random } from '../easing';
 import { addPaper } from '../figure/addPaper';
+import { drawFingers } from '../figure/drawFingers';
 import { drawShadow } from '../figure/drawShadow';
 import { FigurePainter } from '../figure/FigurePainter';
 import fragment from '../figure/paper.frag.glsl?raw';
+import { edgeOn, turnedPhoto } from '../figure/turnedPhoto';
 import { aimCamera, createMeshProgram } from '../solids';
 import type { ConversionEffect, Scene } from '../types';
 import { rotate } from '../vector';
@@ -36,8 +38,10 @@ const runsAt = 1.7;
 const goneAt = 2.4;
 const landsAt = 3.05;
 
+/** Of the skin and of its outline. */
+const fingers: [string, string] = ['rgb(129 82 220)', 'rgb(33 15 51)'];
+
 const xAxis = { x: 1, y: 0, z: 0 };
-const yAxis = { x: 0, y: 1, z: 0 };
 const zAxis = { x: 0, y: 0, z: 1 };
 
 const mix = (from: number, to: number, t: number) => from + (to - from) * t;
@@ -119,7 +123,7 @@ export class SnackEffect implements ConversionEffect {
         // The photo turns edge-on when it goes from the back to the front.
         const isInFront = isCaught
             ? elapsed < goneAt
-            : between(this.clock, grabsAt, holdsAt) > 0.36;
+            : between(this.clock, grabsAt, holdsAt) > edgeOn;
 
         if (!isInFront) {
             this.drawPhoto(scene, layout, meal);
@@ -159,6 +163,7 @@ export class SnackEffect implements ConversionEffect {
 
             for (const side of [-1, 1]) {
                 drawFingers(context, {
+                    colors: fingers,
                     x: layout.x + side * Math.min(size * 0.34, rect.width / 2),
                     y: ground + barHeight * 0.4,
                     size: size * reach,
@@ -205,7 +210,7 @@ export class SnackEffect implements ConversionEffect {
         const place = isBack
             ? spatOut(scene, elapsed)
             : grabbed < 1
-              ? grabbedPhoto(scene, layout, meal, grabbed)
+              ? turnedPhoto(rect, { ...meal.corner, ...sheet }, grabbed)
               : gulpedPhoto(layout, meal, ease(gulp));
         const middle = {
             x: rect.x + rect.width / 2,
@@ -248,6 +253,7 @@ export class SnackEffect implements ConversionEffect {
     ) {
         for (const side of [0, 1]) {
             drawFingers(context, {
+                colors: fingers,
                 x: corner.x + side * sheet.width + (side - 0.5) * size * 0.07,
                 y: corner.y + sheet.height * gripHeight,
                 size,
@@ -552,33 +558,6 @@ function caughtPose(time: number, meal: Meal, layout: Layout): Pose {
 
 type Place = (u: number, v: number) => Vector;
 
-/** Snatched from the bar: it turns around once on the way to the hands. */
-function grabbedPhoto(
-    { rect }: Scene,
-    { sheet }: Layout,
-    { corner }: Meal,
-    grabbed: number,
-): Place {
-    const t = ease(grabbed);
-    const center = {
-        x: mix(rect.x + rect.width / 2, corner.x + sheet.width / 2, t),
-        y: mix(rect.y + rect.height / 2, corner.y + sheet.height / 2, t),
-    };
-    const width = mix(rect.width, sheet.width, t);
-    const height = mix(rect.height, sheet.height, t);
-
-    return (u, v) => {
-        const point = { x: (u - 0.5) * width, y: (v - 0.5) * height, z: 0 };
-        const turned = rotate(point, yAxis, t * Math.PI * 2);
-
-        return {
-            x: center.x + turned.x,
-            y: center.y + turned.y,
-            z: turned.z * 0.5,
-        };
-    };
-}
-
 /** What is left gets crumpled into the mouth. */
 function gulpedPhoto(
     { x, ground, size, sheet }: Layout,
@@ -646,42 +625,4 @@ function spatOut({ rect, width, height }: Scene, time: number): Place {
             z: turned.z,
         };
     };
-}
-
-/** Three fingers that reach over an edge; they point down at an angle of 0. */
-function drawFingers(
-    context: CanvasRenderingContext2D,
-    {
-        x,
-        y,
-        size,
-        angle,
-    }: { x: number; y: number; size: number; angle: number },
-) {
-    const thickness = size * 0.052;
-
-    context.save();
-    context.translate(x, y);
-    context.rotate(angle);
-    context.lineCap = 'round';
-
-    for (const [color, width] of [
-        ['rgb(33 15 51)', thickness + size * 0.015],
-        ['rgb(129 82 220)', thickness],
-    ] as const) {
-        context.strokeStyle = color;
-        context.lineWidth = width;
-
-        for (const finger of [-1, 0, 1]) {
-            context.beginPath();
-            context.moveTo(finger * size * 0.055, -size * 0.015);
-            context.lineTo(
-                finger * size * 0.06,
-                size * (finger === 0 ? 0.06 : 0.045),
-            );
-            context.stroke();
-        }
-    }
-
-    context.restore();
 }
