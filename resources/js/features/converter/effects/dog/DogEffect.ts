@@ -7,6 +7,7 @@ import type { Vector } from '../vector';
 import { addPaper } from '../figure/addPaper';
 import { drawShadow } from '../figure/drawShadow';
 import { FigurePainter } from '../figure/FigurePainter';
+import { flyingPhoto } from '../figure/flyingPhoto';
 import fragment from '../figure/paper.frag.glsl?raw';
 import dog from './dog.glsl?raw';
 import { setDog } from './setDog';
@@ -35,7 +36,6 @@ const leavesAt = 2.35;
 const grip = { u: 1, v: 0.55 };
 
 const xAxis = { x: 1, y: 0, z: 0 };
-const yAxis = { x: 0, y: 1, z: 0 };
 const zAxis = { x: 0, y: 0, z: 1 };
 
 const mix = (from: number, to: number, t: number) => from + (to - from) * t;
@@ -175,7 +175,7 @@ export class DogEffect implements ConversionEffect {
         const vertices: number[] = [];
         const camera = Math.max(rect.width, rect.height) * 2.4;
         const place = isFlying
-            ? flyingPhoto(scene, layout, flight, elapsed - landsAt)
+            ? flyingPhoto(scene, layout.box, flight, elapsed - landsAt)
             : tuggedPhoto(
                   {
                       x: mix(rect.x, box.x, ease(caught)),
@@ -545,54 +545,6 @@ function tuggedPhoto(
                 floor,
             ),
             z: depth * (0.3 + force * 0.7),
-        };
-    };
-}
-
-/** It turns over in the air and lands where the photo stood. */
-function flyingPhoto(
-    { rect, height }: Scene,
-    { box }: Layout,
-    flight: number,
-    sinceLanding: number,
-): Place {
-    const t = ease(flight);
-    const size = mix(box.width / rect.width, 1, t);
-    const arc = Math.sin(flight * Math.PI);
-    const center = {
-        x: mix(box.x + box.width / 2, rect.x + rect.width / 2, t),
-        y:
-            mix(box.y + box.height / 2, rect.y + rect.height / 2, t) -
-            arc * height * 0.04,
-    };
-    const squash =
-        sinceLanding > 0
-            ? Math.exp(-sinceLanding * 9) * Math.sin(sinceLanding * 26) * 0.09
-            : 0;
-    const flap = Math.exp(-flight * 7);
-
-    return (u, v) => {
-        const point = {
-            x: (u - 0.5) * rect.width * size * (1 + squash * 0.4),
-            y: (v - 0.5) * rect.height * size,
-            z:
-                Math.sin(u * 8 - flight * 20) *
-                flap *
-                Math.min(rect.width, rect.height) *
-                0.05,
-        };
-        const turned = rotate(
-            rotate(rotate(point, yAxis, t * Math.PI * 2), xAxis, arc * 0.5),
-            zAxis,
-            -arc * 0.45,
-        );
-        const floor = rect.y + rect.height;
-        const y = center.y + turned.y;
-
-        return {
-            x: center.x + turned.x,
-            y: floor - (floor - y) * (1 - squash),
-            z: turned.z,
         };
     };
 }

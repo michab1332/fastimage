@@ -11,6 +11,8 @@ type Place = {
     size: number;
     angle?: number;
     isFacingRight?: boolean;
+    /** Above 1 for a tall and thin figure. */
+    stretch?: number;
 };
 
 /** The canvas shows a square of 2 by 2 heights, with the ground at 0.22 of it. */
@@ -46,7 +48,7 @@ export class FigurePainter<Drawing extends object> {
     draw(
         context: CanvasRenderingContext2D,
         drawing: Drawing,
-        { x, y, size, angle = 0, isFacingRight = false }: Place,
+        { x, y, size, angle = 0, isFacingRight = false, stretch = 1 }: Place,
     ) {
         if (drawing !== this.last || size !== this.lastSize) {
             this.render(drawing, size);
@@ -59,7 +61,7 @@ export class FigurePainter<Drawing extends object> {
         context.save();
         context.translate(x, y);
         context.rotate(angle);
-        context.scale(isFacingRight ? -1 : 1, 1);
+        context.scale((isFacingRight ? -1 : 1) / Math.sqrt(stretch), stretch);
         context.drawImage(
             this.program.canvas,
             -side / 2,

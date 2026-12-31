@@ -1,12 +1,18 @@
 import { pushVertex } from '../solids';
 import type { Vector } from '../vector';
 
-const cells = 26;
+type Sheet = {
+    /** More cells make smoother folds. */
+    cells?: number;
+    /** 0 for the photo and 1 for cardboard. */
+    material?: number;
+};
 
 /** Adds a sheet as a grid; `place` tells where a point of the photo is. */
 export function addPaper(
     vertices: number[],
     place: (u: number, v: number) => Vector,
+    { cells = 26, material = 0 }: Sheet = {},
 ) {
     const points = Array.from({ length: (cells + 1) ** 2 }, (_, index) =>
         place(
@@ -49,7 +55,7 @@ export function addPaper(
                     normals[index]!,
                     (column + right) / cells,
                     (row + down) / cells,
-                    0,
+                    material,
                 );
             }
         }

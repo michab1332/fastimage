@@ -13,6 +13,7 @@ uniform float uBiteCount;
 
 in vec3 vNormal;
 in vec2 vUv;
+in float vExtra; // 1 for cardboard
 
 out vec4 outColor;
 
@@ -46,6 +47,13 @@ void main() {
 
     color.rgb *= 1.0 - vec3(0.6, 0.62, 0.52) * clamp(-light * 1.3, 0.0, 1.0) * uLoose;
     color.rgb = mix(color.rgb, vec3(color.a), clamp(light * 1.2, 0.0, 0.45) * uLoose);
+
+    if (vExtra > 0.5) {
+        // Light comes through the glued ribs as faint stripes.
+        float ribs = 0.97 + 0.03 * sin(vUv.x * 90.0);
+
+        color = vec4(vec3(0.8, 0.6, 0.38) * ribs * (0.62 + 0.45 * abs(dot(normal, normalize(vec3(-0.3, 0.55, 0.8))))), 1.0);
+    }
 
     if (color.a < 0.004) {
         discard;
