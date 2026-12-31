@@ -26,7 +26,10 @@ void main() {
 
     for (int bite = 0; bite < int(uBiteCount); bite++) {
         vec2 away = vUv * uSheet - uBites[bite].xy;
-        float teeth = 0.9 + 0.12 * abs(sin(atan(away.y, away.x) * 5.0 + float(bite)));
+        float angle = atan(away.y, away.x);
+        float seed = float(bite) * 1.7;
+        // Teeth of different sizes around a hole that is not quite round.
+        float teeth = 0.86 + 0.1 * abs(sin(angle * 4.5 + sin(angle + seed) * 1.6 + seed)) + 0.1 * sin(angle * 2.0 + seed * 3.0) + 0.05 * sin(angle * 3.0 - seed);
 
         left = min(left, length(away) - uBites[bite].z * teeth);
     }

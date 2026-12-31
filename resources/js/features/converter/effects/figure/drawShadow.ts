@@ -14,6 +14,10 @@ export function drawShadow(
 ) {
     const spread = Math.max(1 - (lift / size) * 1.4, 0);
 
+    if (spread < 0.2) {
+        return;
+    }
+
     context.save();
     context.fillStyle = 'rgb(19 13 28 / 0.34)';
     context.beginPath();

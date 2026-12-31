@@ -21,6 +21,22 @@ const ground = 0.22;
 /** Large figures are drawn smaller and stretched, which their smooth shapes bear. */
 const largestSide = 780;
 
+/** Puts a drawn figure on the stage. */
+export function placeFigure(
+    context: CanvasRenderingContext2D,
+    figure: HTMLCanvasElement | ImageBitmap,
+    { x, y, size, angle = 0, isFacingRight = false, stretch = 1 }: Place,
+) {
+    const side = size * spread;
+
+    context.save();
+    context.translate(x, y);
+    context.rotate(angle);
+    context.scale((isFacingRight ? -1 : 1) / Math.sqrt(stretch), stretch);
+    context.drawImage(figure, -side / 2, -side * (1 - ground), side, side);
+    context.restore();
+}
+
 /**
  * Draws a 3D cartoon figure. Its shader has to define `INK`, `scene`, `paint`,
  * `isFlat` and `isShiny`. Lengths in it are in heights of the figure.
@@ -45,31 +61,24 @@ export class FigurePainter<Drawing extends object> {
         });
     }
 
-    draw(
-        context: CanvasRenderingContext2D,
-        drawing: Drawing,
-        { x, y, size, angle = 0, isFacingRight = false, stretch = 1 }: Place,
-    ) {
-        if (drawing !== this.last || size !== this.lastSize) {
-            this.render(drawing, size);
-            this.last = drawing;
-            this.lastSize = size;
+    draw(context: CanvasRenderingContext2D, drawing: Drawing, place: Place) {
+        if (drawing !== this.last || place.size !== this.lastSize) {
+            this.render(drawing, place.size);
         }
 
-        const side = size * spread;
+        placeFigure(context, this.program.canvas, place);
+    }
 
-        context.save();
-        context.translate(x, y);
-        context.rotate(angle);
-        context.scale((isFacingRight ? -1 : 1) / Math.sqrt(stretch), stretch);
-        context.drawImage(
-            this.program.canvas,
-            -side / 2,
-            -side * (1 - ground),
-            side,
-            side,
-        );
-        context.restore();
+    /** A copy of a drawing, for figures that are on the stage many times. */
+    picture(drawing: Drawing, size: number): ImageBitmap {
+        this.render(drawing, size);
+
+        const { canvas } = this.program;
+        const copy = new OffscreenCanvas(canvas.width, canvas.height);
+
+        copy.getContext('2d')?.drawImage(canvas, 0, 0);
+
+        return copy.transferToImageBitmap();
     }
 
     dispose() {
@@ -84,5 +93,7 @@ export class FigurePainter<Drawing extends object> {
         program.setUniform('uStage', pixels, pixels);
         this.setFigure(program, drawing);
         program.gl.drawArrays(program.gl.TRIANGLES, 0, 3);
+        this.last = drawing;
+        this.lastSize = size;
     }
 }

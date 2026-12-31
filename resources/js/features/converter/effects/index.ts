@@ -49,6 +49,7 @@ const effects = {
     dog: async () => new (await import('./dog/DogEffect')).DogEffect(),
     snack: async () => new (await import('./snack/SnackEffect')).SnackEffect(),
     box: async () => new (await import('./box/BoxEffect')).BoxEffect(),
+    flock: async () => new (await import('./flock/FlockEffect')).FlockEffect(),
 } satisfies Record<string, () => Promise<ConversionEffect>>;
 
 export type EffectName = keyof typeof effects;
